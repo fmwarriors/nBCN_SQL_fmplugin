@@ -1,0 +1,67 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Xcode
+build/
+DerivedData/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Visual Studio
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.dll
+*.lib
+*.exp
+*.idb
+*.opensdf
+*.sdf
+*.suo
+*.user
+*.ncb
+*.aps
+.vs/
+x64/
+Debug/
+Release/
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Build output
+*.o
+*.a
+*.so
+*.dylib
+*.fmx
+*.fmx64
+*.fmplugin/
+
+# SDK libraries (large binaries - keep in SDK, not in repo)
+Libraries/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
