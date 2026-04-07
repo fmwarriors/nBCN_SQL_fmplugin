@@ -1,4 +1,4 @@
-# nBCB_SQL -- FileMaker SQL Plugin
+# nBCN_SQL -- FileMaker SQL Plugin
 
 A modern FileMaker plugin built on the Claris FileMaker Plugin SDK (v22, `kCurrentExtnVersion = 76`) that closes the gaps left by native `ExecuteSQL()` and existing third-party solutions. JSON-first output, parameterized queries, DDL/DML support, container handling, caching, reactive queries, and more.
 
@@ -14,13 +14,13 @@ FileMaker's native `ExecuteSQL()` is **SELECT-only**. Existing plugins like Base
 - Per-session state scoping (unsafe on FileMaker Server)
 - Query caching, profiling, or reactive notifications
 
-nBCB_SQL addresses all of these with a single, cohesive plugin.
+nBCN_SQL addresses all of these with a single, cohesive plugin.
 
 ---
 
 ## Feature Overview
 
-| Feature | Native FM | BaseElements | nBCB_SQL |
+| Feature | Native FM | BaseElements | nBCN_SQL |
 |---|---|---|---|
 | SELECT | Yes | Yes | Yes |
 | DDL / DML / TRUNCATE | No | Yes | Yes |
@@ -126,7 +126,7 @@ Standard FileMaker plugin entry point dispatching `kFMXT_Init`, `kFMXT_Idle`, `k
 
 ```
 Position:  1234 5 6 7 8 9 10 11
-Example:  "nBCB 1 Y n Y Y Y  n"
+Example:  "nBCN 1 Y n Y Y Y  n"
            ----               -
             |   | | | | | |  +-- Always "n"
             |   | | | | | +---- "Y" = Session/File/Schema notifications
@@ -199,18 +199,18 @@ At `kFMXT_Init`, the host's `extnVersion` gates feature registration:
 Single `.fmplugin` folder distributable for all desktop platforms:
 
 ```
-nBCB_SQL.fmplugin/
+nBCN_SQL.fmplugin/
     Contents/
         MacOS/
-            nBCB_SQL                    (macOS universal binary)
+            nBCN_SQL                    (macOS universal binary)
         Resources/
             Linux/
-                nBCB_SQL.fmx            (Linux binary)
+                nBCN_SQL.fmx            (Linux binary)
             Windows/
-                nBCB_SQL.fmx            (Windows 32-bit)
-                nBCB_SQL.fmx64          (Windows 64-bit)
+                nBCN_SQL.fmx            (Windows 32-bit)
+                nBCN_SQL.fmx64          (Windows 64-bit)
         Info.plist
-        PkgInfo                         ("FMXTnBCB")
+        PkgInfo                         ("FMXTnBCN")
 ```
 
 ### Code Signing
@@ -219,7 +219,7 @@ Required since FileMaker 18 for automatic loading. Sign the bundle **after** add
 
 ```bash
 codesign --force --sign "Developer ID Application: Name (TEAMID)" \
-    --options runtime nBCB_SQL.fmplugin
+    --options runtime nBCN_SQL.fmplugin
 ```
 
 ---
@@ -227,7 +227,7 @@ codesign --force --sign "Developer ID Application: Name (TEAMID)" \
 ## Project Structure
 
 ```
-nBCB_SQL/
+nBCN_SQL/
 ├── Headers/
 │   └── FMWrapper/              SDK headers (FMXExtern.h, FMXCalcEngine.h, etc.)
 ├── Libraries/                  SDK libraries (Mac, Win, Linux)
