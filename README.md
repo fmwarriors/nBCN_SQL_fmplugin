@@ -1,5 +1,7 @@
 # nBCN_SQL -- FileMaker SQL Plugin
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 A modern FileMaker plugin built on the Claris FileMaker Plugin SDK (v22, `kCurrentExtnVersion = 76`) that closes the gaps left by native `ExecuteSQL()` and existing third-party solutions. JSON-first output, parameterized queries, DDL/DML support, container handling, caching, reactive queries, and more.
 
 ---
@@ -252,4 +254,14 @@ nBCN_SQL/
 
 ## License
 
-TBD
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+### Third-Party Licenses
+
+This project includes the following third-party libraries:
+
+- **nlohmann/json** (MIT License) - Header-only JSON library for modern C++
+  - Copyright (c) 2013-2024 Niels Lohmann
+  - Licensed under the MIT License
+  - Source: https://github.com/nlohmann/json
+  - Bundled as header-only library in `nlohmann/json.hpp`

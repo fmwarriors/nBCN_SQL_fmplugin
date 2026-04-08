@@ -1,0 +1,115 @@
+﻿Timestamp	Filename	Error	Message
+2026-04-07 17:17:20.230 +0200	nBCN_SQL_TEST.fmp12	0	Import operations started
+2026-04-07 17:17:32.356 +0200	nBCN_SQL_TEST.fmp12	0	Import of themes from file “SANS_LAB_CLIPBROKER.fmp12” started
+2026-04-07 17:17:32.426 +0200	nBCN_SQL_TEST.fmp12	0	themes imported : 1
+2026-04-07 17:17:32.427 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-07 17:17:33.727 +0200	nBCN_SQL_TEST.fmp12	0	Import operations committed
+2026-04-07 17:17:33.728 +0200	nBCN_SQL_TEST.fmp12	0	==================================================================
+2026-04-07 17:19:31.971 +0200	nBCN_SQL_TEST.fmp12	0	Import operations started
+2026-04-07 17:19:31.971 +0200	nBCN_SQL_TEST.fmp12	0	Import of tables from clipboard started
+2026-04-07 17:19:31.991 +0200	contact::photo_content_type	1208	Function referred to in the calculation “Case ( IsEmpty ( photo_content ); ""; GetContainerMimeType ( photo_content ) )” is missing.
+2026-04-07 17:19:31.992 +0200	contact::update_unix_time	1208	Function referred to in the calculation “UnixTime ( update_timestamp )” is missing.
+2026-04-07 17:19:31.992 +0200	contact::embeded_vector	1208	Function referred to in the calculation “Join ( List ( 	contact::id;	contact::first_name & " " & contact::last_name;	contact::company;	address::city; ); ", " )” is missing.
+2026-04-07 17:19:31.993 +0200	contact::embeded_data	1208	Function referred to in the calculation “Join ( List ( 	contact::id;	contact::first_name & " " & contact::last_name;	contact::company;	address::city; ); ", " )” is missing.
+2026-04-07 17:19:31.993 +0200	contact	0	fields imported : 30
+2026-04-07 17:19:31.994 +0200	address	0	fields imported : 9
+2026-04-07 17:19:31.995 +0200	phone	0	fields imported : 4
+2026-04-07 17:19:31.995 +0200	email	0	fields imported : 6
+2026-04-07 17:19:31.995 +0200	nBCN_SQL_TEST.fmp12	0	tables imported : 4
+2026-04-07 17:19:31.995 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-07 17:19:33.369 +0200	nBCN_SQL_TEST.fmp12	0	Import operations committed
+2026-04-07 17:19:33.369 +0200	nBCN_SQL_TEST.fmp12	0	==================================================================
+2026-04-08 08:56:53.999 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:56:54.004 +0200	1. TEST SQL_Version	0	script steps imported : 12
+2026-04-08 08:56:54.006 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:56:54.006 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:57:43.001 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:57:43.005 +0200	2. TEST SQL_Tables	0	script steps imported : 23
+2026-04-08 08:57:43.007 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:57:43.008 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:57:48.461 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:57:48.465 +0200	3. TEST SQL_Columns::22::Set Variable	1215	Unknown Error: Get ( LastExternalErrorDetail ).
+2026-04-08 08:57:48.466 +0200	3. TEST SQL_Columns	0	script steps imported : 24
+2026-04-08 08:57:48.467 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:57:48.468 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:57:54.628 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:57:54.634 +0200	4. TEST SQL_Query::39::Set Variable	1215	Unknown Error: Get ( LastExternalErrorDetail ).
+2026-04-08 08:57:54.635 +0200	4. TEST SQL_Query	0	script steps imported : 47
+2026-04-08 08:57:54.637 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:57:54.638 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:01.249 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:01.253 +0200	5. TEST SQL_QueryRaw	0	script steps imported : 21
+2026-04-08 08:58:01.254 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:01.255 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:06.842 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:06.847 +0200	6. TEST SQL_Execute DML	0	script steps imported : 36
+2026-04-08 08:58:06.849 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:06.849 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:13.287 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:13.289 +0200	7. TEST SQL_Execute DDL + SQL_DDLStatus::15::Pause/Resume Script::Step	11	Attribute value “PauseTime” unknown.
+2026-04-08 08:58:13.290 +0200	7. TEST SQL_Execute DDL + SQL_DDLStatus::28::Pause/Resume Script::Step	11	Attribute value “PauseTime” unknown.
+2026-04-08 08:58:13.290 +0200	7. TEST SQL_Execute DDL + SQL_DDLStatus::35::Pause/Resume Script::Step	11	Attribute value “PauseTime” unknown.
+2026-04-08 08:58:13.290 +0200	7. TEST SQL_Execute DDL + SQL_DDLStatus::39::Pause/Resume Script::Step	11	Attribute value “PauseTime” unknown.
+2026-04-08 08:58:13.290 +0200	7. TEST SQL_Execute DDL + SQL_DDLStatus	0	script steps imported : 41
+2026-04-08 08:58:13.291 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:13.291 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:18.855 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:18.858 +0200	8. TEST SQL_QueryPage	0	script steps imported : 40
+2026-04-08 08:58:18.859 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:18.859 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:24.310 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:24.311 +0200	9. TEST SQL_QueryTimed::11::Show Custom Dialog	1215	Unknown Error: "Requires FM 19.6+. Error: " & Get ( LastExternalErrorDetail ).
+2026-04-08 08:58:24.312 +0200	9. TEST SQL_QueryTimed	0	script steps imported : 22
+2026-04-08 08:58:24.312 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:24.313 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:28.890 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:28.892 +0200	10. TEST SQL_LastProfile	0	script steps imported : 15
+2026-04-08 08:58:28.893 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:28.893 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:33.401 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:33.404 +0200	11. TEST SQL_Analyze	0	script steps imported : 27
+2026-04-08 08:58:33.404 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:33.404 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:40.560 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:40.563 +0200	12. TEST Cache Management	0	script steps imported : 61
+2026-04-08 08:58:40.564 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:40.564 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:45.447 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:45.450 +0200	13. TEST SQL_Batch	0	script steps imported : 41
+2026-04-08 08:58:45.451 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:45.451 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:52.842 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:52.845 +0200	14. TEST SQL_Import	0	script steps imported : 31
+2026-04-08 08:58:52.845 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:52.845 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:58:58.078 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:58:58.079 +0200	15. TEST SQL_QueryContainer::8::Show Custom Dialog	1215	Unknown Error: "Function not available: " & Get ( LastExternalErrorDetail ).
+2026-04-08 08:58:58.080 +0200	15. TEST SQL_QueryContainer::27::Show Custom Dialog	1215	Unknown Error: "Error 1552: " & Get ( LastExternalErrorDetail ).
+2026-04-08 08:58:58.081 +0200	15. TEST SQL_QueryContainer	0	script steps imported : 28
+2026-04-08 08:58:58.081 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:58:58.081 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:59:05.218 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:59:05.220 +0200	16. TEST SQL_Watch + WatchList + Unwatch	0	script steps imported : 30
+2026-04-08 08:59:05.221 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:59:05.221 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:59:12.459 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:59:12.461 +0200	17. Full CRUD Lifecycle	0	script steps imported : 31
+2026-04-08 08:59:12.462 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:59:12.462 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:59:18.479 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:59:18.482 +0200	18. Bulk Import + Cache + Analyze Pipeline	0	script steps imported : 26
+2026-04-08 08:59:18.483 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:59:18.483 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:59:26.090 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:59:26.093 +0200	19. Error Handling + Edge Cases::37::Show Custom Dialog	1215	Unknown Error: "Error " & $ERR & ": " & Get ( LastExternalErrorDetail ).
+2026-04-08 08:59:26.093 +0200	19. Error Handling + Edge Cases	0	script steps imported : 40
+2026-04-08 08:59:26.094 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:59:26.094 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 08:59:36.458 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 08:59:36.459 +0200	20. Teardown -- Remove Test Data	0	script steps imported : 11
+2026-04-08 08:59:36.460 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 08:59:36.460 +0200	nBCN_SQL_TEST.fmp12	0	Import completed
+2026-04-08 09:10:05.796 +0200	nBCN_SQL_TEST.fmp12	0	Import of scripts from clipboard started
+2026-04-08 09:10:05.798 +0200	0. Setup -- Seed Test Data	0	script steps imported : 13
+2026-04-08 09:10:05.799 +0200	nBCN_SQL_TEST.fmp12	0	scripts imported : 1
+2026-04-08 09:10:05.799 +0200	nBCN_SQL_TEST.fmp12	0	Import completed

@@ -57,7 +57,7 @@ Makefile
 *.fmplugin/
 
 # SDK libraries (large binaries - keep in SDK, not in repo)
-Libraries/
+# Libraries/
 
 # IDE
 .vscode/
