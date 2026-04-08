@@ -8,6 +8,9 @@
 FMX_PROC(fmx::errcode) Do_SQL_Tables( short /* funcId */, const fmx::ExprEnv& env,
                                         const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     std::string dbName;
     if ( parms.Size() > 0 )
         dbName = TextToString( parms.AtAsText( 0 ) );
@@ -30,13 +33,14 @@ FMX_PROC(fmx::errcode) Do_SQL_Tables( short /* funcId */, const fmx::ExprEnv& en
         nlohmann::json errJson;
         errJson["error"] = err;
         errJson["message"] = "Failed to query FileMaker_Tables";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     std::vector<std::string> cols = { "TableName", "TableId", "BaseTableName", "BaseFileName", "ModCount" };
     nlohmann::json jsonResult = RowVectToJSON( *rows, cols );
     SetTextResult( jsonResult.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -46,8 +50,11 @@ FMX_PROC(fmx::errcode) Do_SQL_Tables( short /* funcId */, const fmx::ExprEnv& en
 FMX_PROC(fmx::errcode) Do_SQL_Columns( short /* funcId */, const fmx::ExprEnv& env,
                                          const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string tableName = TextToString( parms.AtAsText( 0 ) );
     std::string dbName;
@@ -79,13 +86,13 @@ FMX_PROC(fmx::errcode) Do_SQL_Columns( short /* funcId */, const fmx::ExprEnv& e
         errJson["error"] = err;
         errJson["sql"] = "SELECT ... FROM FileMaker_Fields WHERE TableName = '" + tableName + "'";
         errJson["message"] = "Failed to query FileMaker_Fields";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     // Also populate field metadata cache for this table
     std::vector<std::string> cols = { "FieldName", "FieldType", "FieldId", "FieldClass", "FieldReps", "ModCount" };
 
-    fmx::ptrtype sessionId = env.SessionID();
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
         SessionState& session = GetSessionState( sessionId );
@@ -107,5 +114,5 @@ FMX_PROC(fmx::errcode) Do_SQL_Columns( short /* funcId */, const fmx::ExprEnv& e
 
     nlohmann::json jsonResult = RowVectToJSON( *rows, cols );
     SetTextResult( jsonResult.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }

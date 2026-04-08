@@ -5,9 +5,11 @@
 // SQL_Version ()
 // ============================================================================
 
-FMX_PROC(fmx::errcode) Do_SQL_Version( short /* funcId */, const fmx::ExprEnv& /* env */,
+FMX_PROC(fmx::errcode) Do_SQL_Version( short /* funcId */, const fmx::ExprEnv& env,
                                          const fmx::DataVect& /* parms */, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
     nlohmann::json v;
     v["version"] = kPluginVersion;
     v["build"] = __DATE__;
@@ -46,6 +48,30 @@ FMX_PROC(fmx::errcode) Do_SQL_Version( short /* funcId */, const fmx::ExprEnv& /
     v["features"] = features;
 
     SetTextResult( v.dump(), results );
+    return MapError( sessionId, 0 );
+}
+
+// ============================================================================
+// SQL_LastError () / SQL_LastDDLError ()
+// Shared handler -- does NOT call NoError or MapError
+// ============================================================================
+
+FMX_PROC(fmx::errcode) Do_SQL_LastError( short funcId, const fmx::ExprEnv& env,
+                                           const fmx::DataVect& /* parms */, fmx::Data& results )
+{
+    fmx::ptrtype sessionId = env.SessionID();
+
+    fmx::errcode value = 0;
+    {
+        std::lock_guard<std::mutex> lock( g_session_mutex );
+        SessionState& session = GetSessionState( sessionId );
+        value = ( funcId == kFunc_SQL_LastDDLError ) ? session.lastDDLError : session.lastError;
+    }
+
+    fmx::FixPtUniquePtr number;
+    number->AssignDouble( static_cast<double>( value ) );
+    results.SetAsNumber( *number );
+
     return 0;
 }
 
@@ -58,6 +84,7 @@ FMX_PROC(fmx::errcode) Do_SQL_LastProfile( short /* funcId */, const fmx::ExprEn
                                              const fmx::DataVect& /* parms */, fmx::Data& results )
 {
     fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
 
     nlohmann::json profile;
     {
@@ -70,7 +97,7 @@ FMX_PROC(fmx::errcode) Do_SQL_LastProfile( short /* funcId */, const fmx::ExprEn
     }
 
     SetTextResult( profile.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -82,8 +109,11 @@ FMX_PROC(fmx::errcode) Do_SQL_LastProfile( short /* funcId */, const fmx::ExprEn
 FMX_PROC(fmx::errcode) Do_SQL_Analyze( short /* funcId */, const fmx::ExprEnv& env,
                                          const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
 
@@ -214,5 +244,5 @@ FMX_PROC(fmx::errcode) Do_SQL_Analyze( short /* funcId */, const fmx::ExprEnv& e
         analysis["error"] = err;
 
     SetTextResult( analysis.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }

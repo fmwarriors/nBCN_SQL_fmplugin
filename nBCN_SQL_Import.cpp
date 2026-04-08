@@ -72,8 +72,11 @@ static std::vector<std::vector<std::string>> ParseCSV( const std::string& data )
 FMX_PROC(fmx::errcode) Do_SQL_Import( short /* funcId */, const fmx::ExprEnv& env,
                                         const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 3 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string data = TextToString( parms.AtAsText( 0 ) );
     std::string tableName = TextToString( parms.AtAsText( 1 ) );
@@ -111,7 +114,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Import( short /* funcId */, const fmx::ExprEnv& en
             nlohmann::json errJson;
             errJson["error"] = -1;
             errJson["message"] = "CSV must have at least a header row and one data row";
-            return SetErrorResult( errJson.dump(), results );
+            SetErrorResult( errJson.dump(), results );
+            return MapError( sessionId, -1 );
         }
 
         // First row is headers (column names)
@@ -180,7 +184,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Import( short /* funcId */, const fmx::ExprEnv& en
             nlohmann::json errJson;
             errJson["error"] = -1;
             errJson["message"] = std::string( "Invalid JSON: " ) + e.what();
-            return SetErrorResult( errJson.dump(), results );
+            SetErrorResult( errJson.dump(), results );
+            return MapError( sessionId, -1 );
         }
 
         if ( !jsonData.is_array() )
@@ -188,7 +193,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Import( short /* funcId */, const fmx::ExprEnv& en
             nlohmann::json errJson;
             errJson["error"] = -1;
             errJson["message"] = "Expected JSON array of objects";
-            return SetErrorResult( errJson.dump(), results );
+            SetErrorResult( errJson.dump(), results );
+            return MapError( sessionId, -1 );
         }
 
         for ( size_t r = 0; r < jsonData.size(); ++r )
@@ -328,7 +334,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Import( short /* funcId */, const fmx::ExprEnv& en
         nlohmann::json errJson;
         errJson["error"] = -1;
         errJson["message"] = "Unsupported format: " + format + ". Use csv, json, or ndjson.";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, -1 );
     }
 
     nlohmann::json response;
@@ -336,5 +343,5 @@ FMX_PROC(fmx::errcode) Do_SQL_Import( short /* funcId */, const fmx::ExprEnv& en
     response["failed"] = failed;
     response["errors"] = errors;
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, ( failed > 0 ) ? fmx::ExprEnv::kPluginErrResult1 : 0 );
 }

@@ -204,6 +204,7 @@ static void Do_PluginIdle( fmx::ptrtype idleLevel, fmx::ptrtype sessionID )
 
         // Keep last result for DDLStatus, then pop
         session.lastDDLResult = cmd;
+        session.lastDDLError = cmd.result;
         session.ddlQueue.pop();
     }
 

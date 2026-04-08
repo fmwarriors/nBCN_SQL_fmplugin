@@ -61,6 +61,9 @@ enum FunctionID : short
     kFunc_SQL_Analyze           = 119,
     kFunc_SQL_Version           = 120,
 
+    kFunc_SQL_LastError         = 990,
+    kFunc_SQL_LastDDLError      = 991,
+
     kStep_SQL_ExecuteDDL        = 200
 };
 
@@ -150,6 +153,8 @@ struct SessionState
     std::map<std::string, WatchEntry> watches;
     ProfileData lastProfile;
     std::map<std::string, std::vector<FieldInfo>> fieldMetadataCache;  // key: "tableName:dbName"
+    fmx::errcode lastError = 0;
+    fmx::errcode lastDDLError = 0;
 };
 
 // ============================================================================
@@ -220,5 +225,8 @@ FMX_PROC(fmx::errcode) Do_SQL_WatchList( short funcId, const fmx::ExprEnv& env, 
 FMX_PROC(fmx::errcode) Do_SQL_LastProfile( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
 FMX_PROC(fmx::errcode) Do_SQL_Analyze( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
 FMX_PROC(fmx::errcode) Do_SQL_Version( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
+
+// Error Tracking (nBCN_SQL_Info.cpp)
+FMX_PROC(fmx::errcode) Do_SQL_LastError( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
 
 #endif // NBCN_SQL_H

@@ -8,8 +8,11 @@
 FMX_PROC(fmx::errcode) Do_SQL_Batch( short /* funcId */, const fmx::ExprEnv& env,
                                        const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string jsonInput = TextToString( parms.AtAsText( 0 ) );
 
@@ -32,7 +35,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Batch( short /* funcId */, const fmx::ExprEnv& env
         nlohmann::json errJson;
         errJson["error"] = -1;
         errJson["message"] = std::string( "Invalid JSON: " ) + e.what();
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, -1 );
     }
 
     if ( !statements.is_array() )
@@ -40,7 +44,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Batch( short /* funcId */, const fmx::ExprEnv& env
         nlohmann::json errJson;
         errJson["error"] = -1;
         errJson["message"] = "Expected JSON array of SQL statements";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, -1 );
     }
 
     nlohmann::json batchResults = nlohmann::json::array();
@@ -72,7 +77,6 @@ FMX_PROC(fmx::errcode) Do_SQL_Batch( short /* funcId */, const fmx::ExprEnv& env
         // DDL must be deferred
         if ( IsDDLCommand( sql ) )
         {
-            fmx::ptrtype sessionId = env.SessionID();
             DDLCommand cmd;
             cmd.sql = sql;
             cmd.databaseName = dbName;
@@ -131,5 +135,5 @@ FMX_PROC(fmx::errcode) Do_SQL_Batch( short /* funcId */, const fmx::ExprEnv& env
     response["failed"] = failed;
 
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, ( failed > 0 ) ? fmx::ExprEnv::kPluginErrResult1 : 0 );
 }

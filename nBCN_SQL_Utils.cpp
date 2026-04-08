@@ -60,6 +60,35 @@ fmx::errcode SetErrorResult( const std::string& jsonDetail, fmx::Data& results )
 }
 
 // ============================================================================
+// Error Tracking Helpers
+// ============================================================================
+
+void NoError( fmx::ptrtype sessionId )
+{
+    std::lock_guard<std::mutex> lock( g_session_mutex );
+    SessionState& session = GetSessionState( sessionId );
+    session.lastError = 0;
+    session.lastDDLError = 0;
+}
+
+fmx::errcode MapError( fmx::ptrtype sessionId, fmx::errcode error )
+{
+    std::lock_guard<std::mutex> lock( g_session_mutex );
+    SessionState& session = GetSessionState( sessionId );
+    session.lastError = error;
+    return error;
+}
+
+fmx::errcode MapDDLError( fmx::ptrtype sessionId, fmx::errcode error )
+{
+    std::lock_guard<std::mutex> lock( g_session_mutex );
+    SessionState& session = GetSessionState( sessionId );
+    session.lastError = error;
+    session.lastDDLError = error;
+    return error;
+}
+
+// ============================================================================
 // SQL Parameter Builder
 // ============================================================================
 

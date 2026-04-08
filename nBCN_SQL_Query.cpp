@@ -8,8 +8,11 @@
 FMX_PROC(fmx::errcode) Do_SQL_Query( short /* funcId */, const fmx::ExprEnv& env,
                                        const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
 
@@ -43,11 +46,11 @@ FMX_PROC(fmx::errcode) Do_SQL_Query( short /* funcId */, const fmx::ExprEnv& env
         errJson["error"] = err;
         errJson["sql"] = sql;
         errJson["message"] = "ExecuteFileSQL failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     // Resolve column names from field metadata cache
-    fmx::ptrtype sessionId = env.SessionID();
     std::vector<std::string> columnNames;
 
     {
@@ -65,7 +68,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Query( short /* funcId */, const fmx::ExprEnv& env
     nlohmann::json jsonResult = RowVectToJSON( *rows, columnNames );
     SetTextResult( jsonResult.dump(), results );
 
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -75,8 +78,11 @@ FMX_PROC(fmx::errcode) Do_SQL_Query( short /* funcId */, const fmx::ExprEnv& env
 FMX_PROC(fmx::errcode) Do_SQL_QueryRaw( short /* funcId */, const fmx::ExprEnv& env,
                                           const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 3 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
     std::string colSepStr = TextToString( parms.AtAsText( 1 ) );
@@ -108,11 +114,12 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryRaw( short /* funcId */, const fmx::ExprEnv& 
         errJson["error"] = err;
         errJson["sql"] = sql;
         errJson["message"] = "ExecuteFileSQLTextResult failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     results.SetAsText( result->GetAsText(), results.GetLocale() );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -122,8 +129,11 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryRaw( short /* funcId */, const fmx::ExprEnv& 
 FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv& env,
                                            const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 3 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
     int pageSize = static_cast<int>( parms.AtAsNumber( 1 ).AsLong() );
@@ -162,7 +172,8 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
         errJson["error"] = err;
         errJson["sql"] = pagedSQL;
         errJson["message"] = "Paginated query failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     bool hasMore = ( static_cast<int>( rows->Size() ) > pageSize );
@@ -188,7 +199,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
     envelope["has_more"] = hasMore;
 
     SetTextResult( envelope.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -198,8 +209,11 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
 FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEnv& env,
                                              const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 2 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
     int ttl = static_cast<int>( parms.AtAsNumber( 1 ).AsLong() );
@@ -215,8 +229,6 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
     // Build cache key
     std::string cacheKey = HashCacheKey( sql, dbName, parms, paramStart );
 
-    fmx::ptrtype sessionId = env.SessionID();
-
     // Check cache
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
@@ -229,7 +241,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
             session.lastProfile.cached = true;
             session.lastProfile.execution_us = 0;
             SetTextResult( cached, results );
-            return 0;
+            return MapError( sessionId, 0 );
         }
     }
 
@@ -253,7 +265,8 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
         errJson["error"] = err;
         errJson["sql"] = sql;
         errJson["message"] = "Cached query execution failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     nlohmann::json jsonResult = RowVectToJSON( *rows );
@@ -271,7 +284,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
     }
 
     SetTextResult( jsonStr, results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -282,8 +295,11 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
 FMX_PROC(fmx::errcode) Do_SQL_QueryTimed( short /* funcId */, const fmx::ExprEnv& env,
                                             const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
 
@@ -321,7 +337,8 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryTimed( short /* funcId */, const fmx::ExprEnv
         errJson["sql"] = sql;
         errJson["execution_us"] = elapsedUs;
         errJson["message"] = "Timed query failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     nlohmann::json dataArr = RowVectToJSON( *rows );
@@ -332,7 +349,6 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryTimed( short /* funcId */, const fmx::ExprEnv
     envelope["rows"] = rows->Size();
 
     // Store profile
-    fmx::ptrtype sessionId = env.SessionID();
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
         SessionState& session = GetSessionState( sessionId );
@@ -343,5 +359,5 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryTimed( short /* funcId */, const fmx::ExprEnv
     }
 
     SetTextResult( envelope.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }

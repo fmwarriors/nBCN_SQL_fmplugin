@@ -146,11 +146,12 @@ void LRUCache::evictIfNeeded( size_t newEntrySize )
 FMX_PROC(fmx::errcode) Do_SQL_CacheInvalidate( short /* funcId */, const fmx::ExprEnv& env,
                                                   const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     std::string pattern;
     if ( parms.Size() > 0 )
         pattern = TextToString( parms.AtAsText( 0 ) );
-
-    fmx::ptrtype sessionId = env.SessionID();
 
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
@@ -162,7 +163,7 @@ FMX_PROC(fmx::errcode) Do_SQL_CacheInvalidate( short /* funcId */, const fmx::Ex
     response["status"] = "ok";
     response["pattern"] = pattern.empty() ? "*" : pattern;
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -173,6 +174,7 @@ FMX_PROC(fmx::errcode) Do_SQL_CacheStats( short /* funcId */, const fmx::ExprEnv
                                             const fmx::DataVect& /* parms */, fmx::Data& results )
 {
     fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
 
     nlohmann::json statsJson;
     {
@@ -182,7 +184,7 @@ FMX_PROC(fmx::errcode) Do_SQL_CacheStats( short /* funcId */, const fmx::ExprEnv
     }
 
     SetTextResult( statsJson.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -193,6 +195,7 @@ FMX_PROC(fmx::errcode) Do_SQL_CacheConfig( short /* funcId */, const fmx::ExprEn
                                              const fmx::DataVect& parms, fmx::Data& results )
 {
     fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
 
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
@@ -208,5 +211,5 @@ FMX_PROC(fmx::errcode) Do_SQL_CacheConfig( short /* funcId */, const fmx::ExprEn
     nlohmann::json response;
     response["status"] = "ok";
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }

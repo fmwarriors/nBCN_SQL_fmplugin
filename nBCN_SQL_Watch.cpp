@@ -8,8 +8,11 @@
 FMX_PROC(fmx::errcode) Do_SQL_Watch( short /* funcId */, const fmx::ExprEnv& env,
                                        const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 3 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string watchId = TextToString( parms.AtAsText( 0 ) );
     std::string sql = TextToString( parms.AtAsText( 1 ) );
@@ -22,8 +25,6 @@ FMX_PROC(fmx::errcode) Do_SQL_Watch( short /* funcId */, const fmx::ExprEnv& env
     std::string dbName;
     if ( parms.Size() > 4 )
         dbName = TextToString( parms.AtAsText( 4 ) );
-
-    fmx::ptrtype sessionId = env.SessionID();
 
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
@@ -46,7 +47,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Watch( short /* funcId */, const fmx::ExprEnv& env
     response["watchId"] = watchId;
     response["interval"] = interval;
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -56,11 +57,13 @@ FMX_PROC(fmx::errcode) Do_SQL_Watch( short /* funcId */, const fmx::ExprEnv& env
 FMX_PROC(fmx::errcode) Do_SQL_Unwatch( short /* funcId */, const fmx::ExprEnv& env,
                                          const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string watchId = TextToString( parms.AtAsText( 0 ) );
-    fmx::ptrtype sessionId = env.SessionID();
 
     bool found = false;
     {
@@ -78,7 +81,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Unwatch( short /* funcId */, const fmx::ExprEnv& e
     response["status"] = found ? "ok" : "not_found";
     response["watchId"] = watchId;
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -89,6 +92,7 @@ FMX_PROC(fmx::errcode) Do_SQL_WatchList( short /* funcId */, const fmx::ExprEnv&
                                            const fmx::DataVect& /* parms */, fmx::Data& results )
 {
     fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
 
     nlohmann::json arr = nlohmann::json::array();
     {
@@ -108,5 +112,5 @@ FMX_PROC(fmx::errcode) Do_SQL_WatchList( short /* funcId */, const fmx::ExprEnv&
     }
 
     SetTextResult( arr.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }

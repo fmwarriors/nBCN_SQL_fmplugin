@@ -179,6 +179,22 @@ void RegisterAllFunctions( fmx::int16 version )
              0, 0, flags, Do_SQL_Version );
 
     // ------------------------------------------------------------------
+    // Error Tracking
+    // ------------------------------------------------------------------
+
+    RegFunc( *pluginID, kFunc_SQL_LastError,
+             "SQL_LastError",
+             "SQL_LastError",
+             "SQL Error|Returns the error code from the last SQL_ function call",
+             0, 0, flags, Do_SQL_LastError );
+
+    RegFunc( *pluginID, kFunc_SQL_LastDDLError,
+             "SQL_LastDDLError",
+             "SQL_LastDDLError",
+             "SQL Error|Returns the error code from the last DDL operation",
+             0, 0, flags, Do_SQL_LastError );
+
+    // ------------------------------------------------------------------
     // Timing-dependent functions (FM 19.6+, API >= 68)
     // ------------------------------------------------------------------
 
@@ -257,6 +273,8 @@ void UnregisterAllFunctions( fmx::int16 version )
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Unwatch );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_WatchList );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Version );
+    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastError );
+    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastDDLError );
 
     // Timing-dependent (FM 19.6+)
     if ( version >= 68 )

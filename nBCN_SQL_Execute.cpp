@@ -8,8 +8,11 @@
 FMX_PROC(fmx::errcode) Do_SQL_Execute( short /* funcId */, const fmx::ExprEnv& env,
                                          const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 1 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
 
@@ -20,8 +23,6 @@ FMX_PROC(fmx::errcode) Do_SQL_Execute( short /* funcId */, const fmx::ExprEnv& e
         dbName = TextToString( parms.AtAsText( 1 ) );
         paramStart = 2;
     }
-
-    fmx::ptrtype sessionId = env.SessionID();
 
     // Check if DDL -- must be deferred to idle
     if ( IsDDLCommand( sql ) )
@@ -43,7 +44,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Execute( short /* funcId */, const fmx::ExprEnv& e
         response["message"] = "DDL command deferred to idle callback. Use SQL_DDLStatus() to check result.";
         response["sql"] = sql;
         SetTextResult( response.dump(), results );
-        return 0;
+        return MapError( sessionId, 0 );
     }
 
     // DML: execute immediately
@@ -70,14 +71,15 @@ FMX_PROC(fmx::errcode) Do_SQL_Execute( short /* funcId */, const fmx::ExprEnv& e
         errJson["error"] = err;
         errJson["sql"] = sql;
         errJson["message"] = "DML execution failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     nlohmann::json response;
     response["status"] = "ok";
     response["sql"] = sql;
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }
 
 // ============================================================================
@@ -88,16 +90,19 @@ FMX_PROC(fmx::errcode) Do_SQL_DDLStatus( short /* funcId */, const fmx::ExprEnv&
                                            const fmx::DataVect& /* parms */, fmx::Data& results )
 {
     fmx::ptrtype sessionId = env.SessionID();
-
-    std::lock_guard<std::mutex> lock( g_session_mutex );
-    SessionState& session = GetSessionState( sessionId );
+    NoError( sessionId );
 
     nlohmann::json response;
-    response["done"] = session.lastDDLResult.done;
-    response["error"] = session.lastDDLResult.result;
-    response["sql"] = session.lastDDLResult.sql;
-    response["pending"] = session.ddlQueue.size();
+    {
+        std::lock_guard<std::mutex> lock( g_session_mutex );
+        SessionState& session = GetSessionState( sessionId );
+
+        response["done"] = session.lastDDLResult.done;
+        response["error"] = session.lastDDLResult.result;
+        response["sql"] = session.lastDDLResult.sql;
+        response["pending"] = session.ddlQueue.size();
+    }
 
     SetTextResult( response.dump(), results );
-    return 0;
+    return MapError( sessionId, 0 );
 }

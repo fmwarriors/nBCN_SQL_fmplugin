@@ -10,8 +10,11 @@
 FMX_PROC(fmx::errcode) Do_SQL_QueryContainer( short /* funcId */, const fmx::ExprEnv& env,
                                                 const fmx::DataVect& parms, fmx::Data& results )
 {
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
     if ( parms.Size() < 2 )
-        return 960;
+        return MapError( sessionId, 960 );
 
     std::string sql = TextToString( parms.AtAsText( 0 ) );
     std::string format = TextToString( parms.AtAsText( 1 ) );
@@ -67,7 +70,8 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryContainer( short /* funcId */, const fmx::Exp
         errJson["error"] = err;
         errJson["sql"] = sql;
         errJson["message"] = "Container query failed";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, err );
     }
 
     if ( rows->Size() == 0 )
@@ -76,7 +80,8 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryContainer( short /* funcId */, const fmx::Exp
         errJson["error"] = 0;
         errJson["sql"] = sql;
         errJson["message"] = "No rows returned";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, fmx::ExprEnv::kPluginErrResult1 );
     }
 
     const fmx::DataVect& row = rows->At( 0 );
@@ -86,7 +91,8 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryContainer( short /* funcId */, const fmx::Exp
         errJson["error"] = 0;
         errJson["sql"] = sql;
         errJson["message"] = "No columns in result row";
-        return SetErrorResult( errJson.dump(), results );
+        SetErrorResult( errJson.dump(), results );
+        return MapError( sessionId, fmx::ExprEnv::kPluginErrResult1 );
     }
 
     const fmx::Data& cell = row.At( 0 );
@@ -100,5 +106,5 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryContainer( short /* funcId */, const fmx::Exp
         results.SetAsText( cell.GetAsText(), results.GetLocale() );
     }
 
-    return 0;
+    return MapError( sessionId, 0 );
 }
