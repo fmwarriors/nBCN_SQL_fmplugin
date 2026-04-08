@@ -27,10 +27,10 @@
 // ============================================================================
 
 static const char* kPluginID              = "nBCN";
-static const char* kCompanyName           = "ntwk.es";
-static const char* kPluginName            = "nBCN_SQL";
-static const char* kPluginDescription     = "Modern FileMaker SQL plugin: JSON output, parameterized queries, DDL/DML, caching, reactive queries";
-static const char* kPluginVersion         = "1.0.1";
+static const char* kCompanyName           = "nBCN Software";
+static const char* kPluginName            = "nBCN_SQL.fmplugin";
+static const char* kPluginDescription     = "Provides advanced SQL functions and script steps";
+static const char* kPluginVersion         = "1.0.3";
 static const char* kPluginOptionsString   = "nBCN1nnYYYn";
 
 // ============================================================================

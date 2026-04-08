@@ -8,7 +8,7 @@ A modern FileMaker plugin built on the Claris FileMaker Plugin SDK (v22, `kCurre
 
 ## Motivation
 
-FileMaker's native `ExecuteSQL()` is **SELECT-only**. Existing plugins like Other expose the privileged SDK APIs (`ExprEnv::ExecuteFileSQL`) for DDL+DML but lack:
+FileMaker's native `ExecuteSQL()` is **SELECT-only**. Existing plugins expose the privileged SDK APIs (`ExprEnv::ExecuteFileSQL`) for DDL+DML but lack:
 
 - Parameterized query support (SQL injection protection)
 - JSON output
@@ -22,7 +22,7 @@ nBCN_SQL addresses all of these with a single, cohesive plugin.
 
 ## Feature Overview
 
-| Feature | Native FM | Other | nBCN_SQL |
+| Feature | Native FM | Other plugins | nBCN_SQL |
 |---|---|---|---|
 | SELECT | Yes | Yes | Yes |
 | DDL / DML / TRUNCATE | No | Yes | Yes |

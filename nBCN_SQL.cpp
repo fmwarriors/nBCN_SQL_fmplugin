@@ -51,7 +51,7 @@ static void Do_GetString( fmx::uint32 whichString, fmx::uint32 /* winLangID */,
             CopyToBuffer( kPluginOptionsString, outBuffer );
             break;
         case kFMXT_HelpURLStr:
-            CopyToBuffer( "", outBuffer );
+            CopyToBuffer( "https://www.ntwk.es/help/nbcn_sql_plugin=", outBuffer );
             break;
     }
 }
