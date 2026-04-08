@@ -199,9 +199,9 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
     }
     
     // If no column names provided, use positional names
-    if ( columns.empty() && rows.Size() > 0 )
+    if ( columns.empty() && rows->Size() > 0 )
     {
-        fmx::uint32 numCols = rows.At( 0 ).Size();
+        fmx::uint32 numCols = rows->At( 0 ).Size();
         for ( fmx::uint32 c = 0; c < numCols; ++c )
         {
             columns.push_back( "col" + std::to_string( c + 1 ) );
