@@ -235,37 +235,47 @@ nlohmann::json DataToJSON( const fmx::Data& data )
 nlohmann::json RowVectToJSON( const fmx::RowVect& rows,
                               const std::vector<std::string>& columnNames )
 {
-    nlohmann::json arr = nlohmann::json::array();
-
+    nlohmann::json result = nlohmann::json::object();
+    
+    // Add columns array
+    nlohmann::json columns = nlohmann::json::array();
+    for ( fmx::uint32 c = 0; c < columnNames.size(); ++c )
+    {
+        if ( !columnNames[c].empty() )
+            columns.push_back( columnNames[c] );
+        else
+            columns.push_back( "col" + std::to_string( c + 1 ) );
+    }
+    
+    // If no column names provided, use positional names
+    if ( columns.empty() && rows.Size() > 0 )
+    {
+        fmx::uint32 numCols = rows.At( 0 ).Size();
+        for ( fmx::uint32 c = 0; c < numCols; ++c )
+        {
+            columns.push_back( "col" + std::to_string( c + 1 ) );
+        }
+    }
+    
+    result["columns"] = columns;
+    
+    // Add data array
+    nlohmann::json data = nlohmann::json::array();
+    
     for ( fmx::uint32 r = 0; r < rows.Size(); ++r )
     {
         const fmx::DataVect& row = rows.At( r );
-        nlohmann::json obj = nlohmann::json::object();
-
+        nlohmann::json rowArray = nlohmann::json::array();
+        
         for ( fmx::uint32 c = 0; c < row.Size(); ++c )
         {
-            std::string key;
-            if ( c < columnNames.size() && !columnNames[c].empty() )
-                key = columnNames[c];
-            else
-                key = "col" + std::to_string( c + 1 );
-
-            // Handle duplicate key names by appending _N suffix
-            if ( obj.contains( key ) )
-            {
-                int suffix = 2;
-                std::string candidate;
-                do {
-                    candidate = key + "_" + std::to_string( suffix++ );
-                } while ( obj.contains( candidate ) );
-                key = candidate;
-            }
-
-            obj[key] = DataToJSON( row.At( c ) );
+            rowArray.push_back( DataToJSON( row.At( c ) ) );
         }
-        arr.push_back( obj );
+        data.push_back( rowArray );
     }
-    return arr;
+    
+    result["data"] = data;
+    return result;
 }
 
 // ============================================================================
