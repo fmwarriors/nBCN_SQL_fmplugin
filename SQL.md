@@ -6,7 +6,7 @@ Design document for a hypothetical modern FileMaker SQL plugin that closes all g
 
 ## Origin & Motivation
 
-Sparked by analysis of the BaseElements Plugin (`BE_FileMakerSQL`) and its limitations:
+Sparked by analysis of Other Plugin and its limitations:
 
 - FileMaker's native `ExecuteSQL()` is SELECT-only
 - `BE_FileMakerSQL` uses the privileged SDK APIs (`ExprEnv::ExecuteFileSQL` / `ExecuteFileSQLTextResult`) which support DDL+DML (see below), but:
@@ -168,12 +168,12 @@ This returns all field names and types for the table. The plugin caches this met
   ```
 
 ### 5. DDL with Proper Async Handling
-- Improves on BaseElements' single-global deferral pattern
+- Improves on Other's single-global deferral pattern
 - Queue multiple DDL commands, execute sequentially on idle callback
 - `SQL_DDLStatus()` lets the caller poll for completion and errors
-- Uses `FMX_SetToCurrentEnv` on idle tick (same mechanism as BaseElements, but with a proper queue)
+- Uses `FMX_SetToCurrentEnv` on idle tick (same mechanism as Other, but with a proper queue)
 
-**Per-session DDL queuing:** On FileMaker Server (`kFMXT_SASE`), multiple client sessions run concurrently on different threads. BaseElements uses a single global `g_ddl_command` — one user's DDL command overwrites another's. The fix is to key the queue by `ExprEnv::SessionID()`:
+**Per-session DDL queuing:** On FileMaker Server (`kFMXT_SASE`), multiple client sessions run concurrently on different threads. Other uses a single global `g_ddl_command` — one user's DDL command overwrites another's. The fix is to key the queue by `ExprEnv::SessionID()`:
 
 ```cpp
 // Per-session DDL queue — safe for concurrent Server sessions
@@ -241,7 +241,7 @@ Both approaches should be offered: `SQL_Execute()` for DML (immediate, no deferr
 - **Conclusion:** Each SQL statement executed via `ExprEnv` is auto-committed. `SQL_Begin()` / `SQL_Commit()` / `SQL_Rollback()` are not implementable.
 
 ### 7. Multi-Database Joins — PARTIALLY SUPPORTED
-- BaseElements allows targeting one open file at a time via `databaseName`
+- Other allows targeting one open file at a time via `databaseName`
 - FileMaker's SQL Reference documents `BaseFileName` in `FileMaker_Tables` — tables from other open files are visible
 - The `databaseName` parameter in `ExecuteFileSQL` targets a specific open file
 - Cross-file JOINs within a single SQL statement are not documented as supported — each statement targets one file
@@ -269,7 +269,7 @@ Every ~5 seconds (on idle), the plugin re-runs the query. If the result differs 
 
 ## Capability Matrix
 
-| Feature | Native FM | BaseElements | Super SQL Plugin |
+| Feature | Native FM | Other | Super SQL Plugin |
 |---|---|---|---|
 | SELECT | ✅ | ✅ | ✅ |
 | DDL / DML / TRUNCATE | ❌ | ✅ | ✅ |
@@ -323,7 +323,7 @@ binaryData.AddFinish(context);
 - [GEOS](https://libgeos.org/) — C++ port of JTS, covers all standard spatial predicates and operations
 - Geometry stored as WKT in FileMaker text fields; parsed/evaluated entirely in plugin C++ code
 
-### DDL Deferral Pattern (improved over BaseElements)
+### DDL Deferral Pattern (improved over Other)
 ```cpp
 // On function call: detect DDL, defer — must be mutex-protected
 {
@@ -346,9 +346,9 @@ binaryData.AddFinish(context);
     }
 }
 ```
-**Warning:** BaseElements uses a single global without a mutex — safe on FileMaker Pro (single session), unsafe on Server (`kFMXT_SASE`) with concurrent sessions.
+**Warning:** Other uses a single global without a mutex — safe on FileMaker Pro (single session), unsafe on Server (`kFMXT_SASE`) with concurrent sessions.
 
-**Note:** BaseElements DDL detection only checks `ALTER`, `CREATE`, `DROP`. Super SQL must also defer `TRUNCATE TABLE` (documented in SQL Reference as a DDL-class operation that deletes all rows without a WHERE clause).
+**Note:** Other DDL detection only checks `ALTER`, `CREATE`, `DROP`. Super SQL must also defer `TRUNCATE TABLE` (documented in SQL Reference as a DDL-class operation that deletes all rows without a WHERE clause).
 
 ### Error Reporting via `kPluginErrResult`
 
@@ -552,7 +552,7 @@ SQL_CacheConfig ( 20971520 ; 300 )
 
 ## Innovative Features — Verification Status
 
-Sources used: FileMaker SQL Reference (Feb 2022), BaseElements Plugin source, SDK headers.
+Sources used: FileMaker SQL Reference (Feb 2022), Other Plugin source, SDK headers.
 
 ---
 
@@ -604,7 +604,7 @@ SQL_QueryPage ( sql ; pageSize ; offset ; { databaseName ; params... } )
 ---
 
 ### ✅ 3. Batch Execution — VERIFIED (pure plugin implementation)
-**Source:** SDK — multiple `ExecuteFileSQL` calls in a loop; BaseElements confirms no native batch API exists.
+**Source:** SDK — multiple `ExecuteFileSQL` calls in a loop; Other confirms no native batch API exists.
 
 Implement as: parse JSON array of statements in C++, execute each sequentially, collect per-statement results and errors.
 
@@ -660,7 +660,7 @@ This is not a true execution plan, but it provides actionable hints: which table
 ---
 
 ### ✅ 5. Bulk Import — VERIFIED (pure C++ + SQL INSERT)
-**Source:** SQL Reference confirms INSERT syntax; BaseElements confirms no native bulk API.
+**Source:** SQL Reference confirms INSERT syntax; Other confirms no native bulk API.
 
 Parse CSV/NDJSON/JSON in C++, build batched INSERT statements or loop `ExecuteFileSQL`. Container import uses `PutAs()` SQL extension documented in the SQL Reference:
 ```sql
@@ -699,7 +699,7 @@ Change detection at row level via: `SELECT ROWID, ROWMODID FROM table` — track
 ---
 
 ### ✅ 7. Plugin-level Query Cache — VERIFIED (trivially possible)
-**Source:** Pure C++ — no SDK dependency. BaseElements confirms no existing cache in the ecosystem.
+**Source:** Pure C++ — no SDK dependency. Other confirms no existing cache in the ecosystem.
 
 In-memory LRU map keyed by `hash(sql + params + databaseName)` with per-entry TTL. Cache invalidated explicitly or on `kFMXT_SchemaChange` / `kFMXT_FileShutdown`.
 

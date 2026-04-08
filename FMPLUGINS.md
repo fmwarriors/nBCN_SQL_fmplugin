@@ -504,7 +504,7 @@ Mixed types (text + number + container) in a single statement are supported.
 
 ### DDL Deferral Pattern
 
-DDL cannot execute synchronously inside a calculation context. The proven pattern (from BaseElements plugin):
+DDL cannot execute synchronously inside a calculation context. The proven pattern (from Other plugin):
 
 1. **Detect** DDL by checking if SQL starts with ALTER/CREATE/DROP
 2. **Store** the command in a global
@@ -576,9 +576,9 @@ containerParam->SetBinaryData( sourceBinaryData );
 sqlParams->PushBack( *containerParam );
 ```
 
-### BaseElements Plugin Insights
+### Other Plugin Insights
 
-The BaseElements plugin (`BE_FileMakerSQL`) is a production-proven reference implementation:
+The Other plugin is a production-proven reference implementation:
 
 - Uses `ExecuteFileSQLTextResult` for text results and `ExecuteFileSQL` for container retrieval
 - **Intentionally omits parameterized query support** -- the `parameters` DataVect is always empty. This is a design choice (variadic bind parameters conflict with positional optional parameters), not an SDK limitation
