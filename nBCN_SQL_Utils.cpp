@@ -337,18 +337,30 @@ std::vector<std::string> ExtractTableNamesFromSQL( const std::string& sql )
     if ( fromPos == std::string::npos )
         return tables;  // No FROM clause found
     
-    // Start after "FROM"
+    // Start after "FROM" in the original SQL (not the lowercased one)
     size_t tableStart = fromPos + 4;
     
-    // Find end of table name (space, WHERE, GROUP BY, ORDER BY, etc.)
-    size_t tableEnd = std::string::npos;
-    std::vector<std::string> stopWords = {"where", "group", "order", "limit", "offset", "join", "inner", "left", "right", "cross"};
+    // Skip whitespace after FROM
+    while ( tableStart < sql.length() && std::isspace( static_cast<unsigned char>( sql[tableStart] ) ) )
+        tableStart++;
+    
+    // Find end of table name by looking for common SQL keywords or whitespace
+    size_t tableEnd = sql.length();
+    std::vector<std::string> stopWords = {" where ", " group ", " order ", " limit ", " offset ", " join ", " inner ", " left ", " right ", " cross ", "(", ")", ","};
     
     for ( const auto& word : stopWords )
     {
         size_t pos = lowerSql.find( word, tableStart );
-        if ( pos != std::string::npos && ( tableEnd == std::string::npos || pos < tableEnd ) )
+        if ( pos != std::string::npos && pos < tableEnd )
             tableEnd = pos;
+    }
+    
+    // Also stop at first whitespace if we haven't found a stop word
+    if ( tableEnd == sql.length() )
+    {
+        size_t spacePos = sql.find( ' ', tableStart );
+        if ( spacePos != std::string::npos )
+            tableEnd = spacePos;
     }
     
     // Extract table name
@@ -435,6 +447,9 @@ std::vector<std::string> GetColumnNamesForQuery( const std::string& sql, const s
                 // Add to cache for future use
                 FieldInfo fi;
                 fi.fieldName = fieldName;
+                fi.fieldType = "";
+                fi.fieldClass = "";
+                fi.fieldReps = 1;
                 fieldCache.push_back( fi );
             }
         }
