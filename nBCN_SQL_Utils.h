@@ -68,6 +68,17 @@ std::string HashCacheKey( const std::string& sql, const std::string& db,
                           const fmx::DataVect& parms, fmx::uint32 startIndex );
 
 // ============================================================================
+// Column Name Resolution
+// ============================================================================
+
+// Extract table names from a SELECT statement (simple parser for single-table queries)
+std::vector<std::string> ExtractTableNamesFromSQL( const std::string& sql );
+
+// Get column names for a query by resolving field metadata from FileMaker_Fields
+std::vector<std::string> GetColumnNamesForQuery( const std::string& sql, const std::string& dbName,
+                                                  fmx::ptrtype sessionId, const fmx::ExprEnv& env );
+
+// ============================================================================
 // Timing (FM 19.6+, API >= 68)
 // ============================================================================
 

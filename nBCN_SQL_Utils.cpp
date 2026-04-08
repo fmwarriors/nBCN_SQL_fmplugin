@@ -300,6 +300,147 @@ std::string HashCacheKey( const std::string& sql, const std::string& db,
 }
 
 // ============================================================================
+// Column Name Resolution
+// ============================================================================
+
+static std::string TrimAndLower( const std::string& str )
+{
+    std::string result;
+    for ( char c : str )
+    {
+        if ( !std::isspace( static_cast<unsigned char>( c ) ) )
+            result += std::tolower( static_cast<unsigned char>( c ) );
+    }
+    return result;
+}
+
+std::vector<std::string> ExtractTableNamesFromSQL( const std::string& sql )
+{
+    std::vector<std::string> tables;
+    
+    // Simple parser for basic SELECT statements
+    // Look for "FROM table_name" pattern
+    std::string lowerSql = TrimAndLower( sql );
+    
+    // Find FROM clause
+    size_t fromPos = lowerSql.find( "from" );
+    if ( fromPos == std::string::npos )
+        return tables;  // No FROM clause found
+    
+    // Start after "FROM"
+    size_t tableStart = fromPos + 4;
+    
+    // Find end of table name (space, WHERE, GROUP BY, ORDER BY, etc.)
+    size_t tableEnd = std::string::npos;
+    std::vector<std::string> stopWords = {"where", "group", "order", "limit", "offset", "join", "inner", "left", "right", "cross"};
+    
+    for ( const auto& word : stopWords )
+    {
+        size_t pos = lowerSql.find( word, tableStart );
+        if ( pos != std::string::npos && ( tableEnd == std::string::npos || pos < tableEnd ) )
+            tableEnd = pos;
+    }
+    
+    // Extract table name
+    std::string tableName = sql.substr( tableStart, tableEnd - tableStart );
+    
+    // Trim whitespace and remove quotes
+    size_t first = tableName.find_first_not_of( " \t\n\r\"`[]" );
+    size_t last = tableName.find_last_not_of( " \t\n\r\"`[]" );
+    
+    if ( first != std::string::npos && last != std::string::npos )
+    {
+        tableName = tableName.substr( first, last - first + 1 );
+        if ( !tableName.empty() )
+            tables.push_back( tableName );
+    }
+    
+    return tables;
+}
+
+std::vector<std::string> GetColumnNamesForQuery( const std::string& sql, const std::string& dbName,
+                                                  fmx::ptrtype sessionId, const fmx::ExprEnv& env )
+{
+    std::vector<std::string> columnNames;
+    
+    // Extract table names from SQL
+    std::vector<std::string> tables = ExtractTableNamesFromSQL( sql );
+    
+    // For now, only handle single-table queries
+    if ( tables.size() != 1 )
+        return columnNames;  // Empty means use positional names
+    
+    std::string tableName = tables[0];
+    std::string cacheKey = tableName + ":" + dbName;
+    
+    {
+        std::lock_guard<std::mutex> lock( g_session_mutex );
+        SessionState& session = GetSessionState( sessionId );
+        
+        // Check if we have cached field metadata
+        auto it = session.fieldMetadataCache.find( cacheKey );
+        if ( it != session.fieldMetadataCache.end() )
+        {
+            // Extract field names from cached metadata
+            for ( const auto& field : it->second )
+            {
+                columnNames.push_back( field.fieldName );
+            }
+            return columnNames;
+        }
+    }
+    
+    // Cache miss: query FileMaker_Fields
+    fmx::TextUniquePtr expression;
+    expression->Assign( "SELECT FieldName FROM FileMaker_Fields WHERE TableName = ? ORDER BY FieldId",
+                        fmx::Text::kEncoding_UTF8 );
+    
+    fmx::TextUniquePtr filename;
+    if ( !dbName.empty() )
+        StringToText( dbName, *filename );
+    
+    fmx::DataVectUniquePtr sqlParams;
+    fmx::DataUniquePtr tableParam;
+    fmx::TextUniquePtr tableText;
+    StringToText( tableName, *tableText );
+    tableParam->SetAsText( *tableText, tableParam->GetLocale() );
+    sqlParams->PushBack( *tableParam );
+    
+    fmx::RowVectUniquePtr rows;
+    fmx::errcode err = env.ExecuteFileSQL( *expression, *filename, *sqlParams, *rows );
+    
+    if ( err == 0 )
+    {
+        // Extract field names and cache them
+        std::vector<FieldInfo> fieldCache;
+        
+        for ( fmx::uint32 r = 0; r < rows->Size(); ++r )
+        {
+            const fmx::DataVect& row = rows->At( r );
+            if ( row.Size() > 0 )
+            {
+                std::string fieldName = TextToString( row.AtAsText( 0 ) );
+                columnNames.push_back( fieldName );
+                
+                // Add to cache for future use
+                FieldInfo fi;
+                fi.fieldName = fieldName;
+                fieldCache.push_back( fi );
+            }
+        }
+        
+        // Cache the field metadata
+        {
+            std::lock_guard<std::mutex> lock( g_session_mutex );
+            SessionState& session = GetSessionState( sessionId );
+            session.fieldMetadataCache[cacheKey] = fieldCache;
+        }
+    }
+    
+    return columnNames;
+}
+
+// ============================================================================
 // Timing
 // ============================================================================
 

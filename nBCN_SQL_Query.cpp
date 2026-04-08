@@ -51,7 +51,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Query( short /* funcId */, const fmx::ExprEnv& env
     }
 
     // Resolve column names from field metadata cache
-    std::vector<std::string> columnNames;
+    std::vector<std::string> columnNames = GetColumnNamesForQuery( sql, dbName, sessionId, env );
 
     {
         std::lock_guard<std::mutex> lock( g_session_mutex );
@@ -178,6 +178,9 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
 
     bool hasMore = ( static_cast<int>( rows->Size() ) > pageSize );
 
+    // Resolve column names for the original SQL (before pagination)
+    std::vector<std::string> columnNames = GetColumnNamesForQuery( sql, dbName, sessionId, env );
+
     // Build JSON result, limiting to pageSize rows
     nlohmann::json dataArr = nlohmann::json::array();
     fmx::uint32 limit = hasMore ? static_cast<fmx::uint32>( pageSize ) : rows->Size();
@@ -187,7 +190,24 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
         nlohmann::json obj = nlohmann::json::object();
         for ( fmx::uint32 c = 0; c < row.Size(); ++c )
         {
-            obj["col" + std::to_string( c + 1 )] = DataToJSON( row.At( c ) );
+            std::string key;
+            if ( c < columnNames.size() && !columnNames[c].empty() )
+                key = columnNames[c];
+            else
+                key = "col" + std::to_string( c + 1 );
+
+            // Handle duplicate key names by appending _N suffix
+            if ( obj.contains( key ) )
+            {
+                int suffix = 2;
+                std::string candidate;
+                do {
+                    candidate = key + "_" + std::to_string( suffix++ );
+                } while ( obj.contains( candidate ) );
+                key = candidate;
+            }
+
+            obj[key] = DataToJSON( row.At( c ) );
         }
         dataArr.push_back( obj );
     }
@@ -269,7 +289,9 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
         return MapError( sessionId, err );
     }
 
-    nlohmann::json jsonResult = RowVectToJSON( *rows );
+    // Resolve column names for caching and JSON generation
+    std::vector<std::string> columnNames = GetColumnNamesForQuery( sql, dbName, sessionId, env );
+    nlohmann::json jsonResult = RowVectToJSON( *rows, columnNames );
     std::string jsonStr = jsonResult.dump();
 
     // Store in cache
@@ -341,7 +363,9 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryTimed( short /* funcId */, const fmx::ExprEnv
         return MapError( sessionId, err );
     }
 
-    nlohmann::json dataArr = RowVectToJSON( *rows );
+    // Resolve column names for the query
+    std::vector<std::string> columnNames = GetColumnNamesForQuery( sql, dbName, sessionId, env );
+    nlohmann::json dataArr = RowVectToJSON( *rows, columnNames );
 
     nlohmann::json envelope;
     envelope["data"] = dataArr;
