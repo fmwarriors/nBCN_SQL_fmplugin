@@ -310,6 +310,87 @@ std::string HashCacheKey( const std::string& sql, const std::string& db,
 }
 
 // ============================================================================
+// SQL Normalization
+// ============================================================================
+
+std::string NormalizeSQL( const std::string& sql )
+{
+    std::string pass1;
+    pass1.reserve( sql.size() );
+
+    size_t i = 0;
+    while ( i < sql.size() )
+    {
+        // Block comment /* ... */
+        if ( i + 1 < sql.size() && sql[i] == '/' && sql[i + 1] == '*' )
+        {
+            i += 2;
+            while ( i + 1 < sql.size() && !( sql[i] == '*' && sql[i + 1] == '/' ) )
+                ++i;
+            if ( i + 1 < sql.size() )
+                i += 2;
+            pass1 += ' ';
+            continue;
+        }
+
+        // Line comment --
+        if ( i + 1 < sql.size() && sql[i] == '-' && sql[i + 1] == '-' )
+        {
+            while ( i < sql.size() && sql[i] != '\n' && sql[i] != '\r' )
+                ++i;
+            pass1 += ' ';
+            continue;
+        }
+
+        // FileMaker ¶ (U+00B6, UTF-8: 0xC2 0xB6)
+        if ( i + 1 < sql.size() &&
+             static_cast<unsigned char>( sql[i] )     == 0xC2 &&
+             static_cast<unsigned char>( sql[i + 1] ) == 0xB6 )
+        {
+            pass1 += ' ';
+            i += 2;
+            continue;
+        }
+
+        // CR, LF, TAB → space
+        if ( sql[i] == '\r' || sql[i] == '\n' || sql[i] == '\t' )
+        {
+            pass1 += ' ';
+            ++i;
+            continue;
+        }
+
+        pass1 += sql[i];
+        ++i;
+    }
+
+    // Collapse runs of spaces and trim
+    std::string result;
+    result.reserve( pass1.size() );
+    bool prevSpace = true;  // true trims leading spaces
+    for ( char c : pass1 )
+    {
+        if ( c == ' ' )
+        {
+            if ( !prevSpace )
+                result += ' ';
+            prevSpace = true;
+        }
+        else
+        {
+            result += c;
+            prevSpace = false;
+        }
+    }
+
+    // Trim trailing space
+    if ( !result.empty() && result.back() == ' ' )
+        result.pop_back();
+
+    return result;
+}
+
+// ============================================================================
 // Column Name Resolution
 // ============================================================================
 
@@ -422,19 +503,51 @@ std::vector<std::string> GetColumnNamesForQuery( const std::string& sql, const s
         while ( clauseStart < sql.size() && std::isspace( static_cast<unsigned char>( sql[clauseStart] ) ) )
             ++clauseStart;
         std::string selectClause = sql.substr( clauseStart, fromPos - clauseStart );
+        // Returns true if s is a plain identifier: word chars + optional quotes/brackets only
+        auto isPlainIdentifier = []( const std::string& s ) -> bool {
+            for ( char c : s )
+            {
+                if ( !std::isalnum( static_cast<unsigned char>( c ) ) && c != '_' &&
+                     c != '"' && c != '`' && c != '[' && c != ']' )
+                    return false;
+            }
+            return !s.empty();
+        };
+
+        fmx::uint32 colIndex = 0;
         std::stringstream ss( selectClause );
         std::string token;
         while ( std::getline( ss, token, ',' ) )
         {
             size_t first = token.find_first_not_of( " \t\n\r" );
             size_t last  = token.find_last_not_of( " \t\n\r" );
-            if ( first == std::string::npos ) continue;
+            if ( first == std::string::npos ) { ++colIndex; continue; }
             std::string col = token.substr( first, last - first + 1 );
 
-            // Strip table prefix  (e.g. "Contacts.FirstName" → "FirstName")
-            size_t dotPos = col.find( '.' );
-            if ( dotPos != std::string::npos )
-                col = col.substr( dotPos + 1 );
+            // Resolve AS alias first (e.g. "COUNT(*) AS total" → "total")
+            size_t asPos = FindKeyword( ToLower( col ), "as" );
+            if ( asPos != std::string::npos )
+            {
+                size_t aliasStart = asPos + 2;
+                while ( aliasStart < col.size() && std::isspace( static_cast<unsigned char>( col[aliasStart] ) ) )
+                    ++aliasStart;
+                col = col.substr( aliasStart );
+                size_t aliasEnd = col.find_last_not_of( " \t\n\r" );
+                if ( aliasEnd != std::string::npos )
+                    col = col.substr( 0, aliasEnd + 1 );
+            }
+            else
+            {
+                // Strip table prefix (e.g. "contact.first_name" → "first_name")
+                size_t dotPos = col.find( '.' );
+                if ( dotPos != std::string::npos )
+                    col = col.substr( dotPos + 1 );
+
+                // If what remains is an expression (function call, operator, etc.)
+                // use a positional fallback — the caller will fill in col{n}
+                if ( !isPlainIdentifier( col ) )
+                    col = "";
+            }
 
             if ( col == "*" )
             {
@@ -442,6 +555,7 @@ std::vector<std::string> GetColumnNamesForQuery( const std::string& sql, const s
                 break;
             }
             columnNames.push_back( col );
+            ++colIndex;
         }
     }
 

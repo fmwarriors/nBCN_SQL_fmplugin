@@ -30,7 +30,7 @@ static const char* kPluginID              = "nBCN";
 static const char* kCompanyName           = "nBCN Software";
 static const char* kPluginName            = "nBCN SQL advanced";
 static const char* kPluginDescription     = "Provides advanced SQL capabilities";
-static const char* kPluginVersion         = "1.0.3";
+static const char* kPluginVersion         = "1.0.5";
 static const char* kPluginOptionsString   = "nBCN1nnYYYn";
 
 // ============================================================================

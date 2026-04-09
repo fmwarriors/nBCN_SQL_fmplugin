@@ -14,7 +14,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Execute( short /* funcId */, const fmx::ExprEnv& e
     if ( parms.Size() < 1 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
 
     std::string dbName;
     fmx::uint32 paramStart = 1;

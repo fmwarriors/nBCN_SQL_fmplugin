@@ -14,7 +14,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Query( short /* funcId */, const fmx::ExprEnv& env
     if ( parms.Size() < 1 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
 
     // Optional databaseName (param index 1)
     std::string dbName;
@@ -84,7 +84,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryRaw( short /* funcId */, const fmx::ExprEnv& 
     if ( parms.Size() < 3 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
     std::string colSepStr = TextToString( parms.AtAsText( 1 ) );
     std::string rowSepStr = TextToString( parms.AtAsText( 2 ) );
 
@@ -135,7 +135,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryPage( short /* funcId */, const fmx::ExprEnv&
     if ( parms.Size() < 3 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
     int pageSize = static_cast<int>( parms.AtAsNumber( 1 ).AsLong() );
     int offset = static_cast<int>( parms.AtAsNumber( 2 ).AsLong() );
 
@@ -248,7 +248,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryCached( short /* funcId */, const fmx::ExprEn
     if ( parms.Size() < 2 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
     int ttl = static_cast<int>( parms.AtAsNumber( 1 ).AsLong() );
 
     std::string dbName;
@@ -336,7 +336,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryTimed( short /* funcId */, const fmx::ExprEnv
     if ( parms.Size() < 1 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
 
     std::string dbName;
     fmx::uint32 paramStart = 1;

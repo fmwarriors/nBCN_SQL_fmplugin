@@ -15,7 +15,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Watch( short /* funcId */, const fmx::ExprEnv& env
         return MapError( sessionId, 960 );
 
     std::string watchId = TextToString( parms.AtAsText( 0 ) );
-    std::string sql = TextToString( parms.AtAsText( 1 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 1 ) ) );
     std::string scriptName = TextToString( parms.AtAsText( 2 ) );
 
     int interval = 30;  // default 30 seconds

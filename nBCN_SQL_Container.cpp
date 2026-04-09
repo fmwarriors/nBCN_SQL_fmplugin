@@ -16,7 +16,7 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryContainer( short /* funcId */, const fmx::Exp
     if ( parms.Size() < 2 )
         return MapError( sessionId, 960 );
 
-    std::string sql = TextToString( parms.AtAsText( 0 ) );
+    std::string sql = NormalizeSQL( TextToString( parms.AtAsText( 0 ) ) );
     std::string format = TextToString( parms.AtAsText( 1 ) );
 
     std::string dbName;
