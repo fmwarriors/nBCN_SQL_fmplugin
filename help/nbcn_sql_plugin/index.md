@@ -37,8 +37,9 @@ nBCN_SQL closes the gaps left by FileMaker's native SQL functions and existing t
 ## Quick Start
 
 ```filemaker
-// Basic query with JSON output
+// Basic query with compact JSON output
 Set Variable [ $result ; SQL_Query( "SELECT * FROM customers WHERE city = ?" ; "" ; "Madrid" ) ]
+// Returns: {"columns": ["id", "name", "city"], "data": [[1, "Alice", "Madrid"], [2, "Bob", "Madrid"]]}
 
 // Execute DDL to create a table
 Set Variable [ $status ; SQL_Execute( "CREATE TABLE log (id INTEGER, message TEXT, created TIMESTAMP)" ) ]

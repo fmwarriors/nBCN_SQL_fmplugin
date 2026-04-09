@@ -235,37 +235,47 @@ nlohmann::json DataToJSON( const fmx::Data& data )
 nlohmann::json RowVectToJSON( const fmx::RowVect& rows,
                               const std::vector<std::string>& columnNames )
 {
-    nlohmann::json arr = nlohmann::json::array();
-
+    nlohmann::json result = nlohmann::json::object();
+    
+    // Add columns array
+    nlohmann::json columns = nlohmann::json::array();
+    for ( fmx::uint32 c = 0; c < columnNames.size(); ++c )
+    {
+        if ( !columnNames[c].empty() )
+            columns.push_back( columnNames[c] );
+        else
+            columns.push_back( "col" + std::to_string( c + 1 ) );
+    }
+    
+    // If no column names provided, use positional names
+    if ( columns.empty() && rows.Size() > 0 )
+    {
+        fmx::uint32 numCols = rows.At( 0 ).Size();
+        for ( fmx::uint32 c = 0; c < numCols; ++c )
+        {
+            columns.push_back( "col" + std::to_string( c + 1 ) );
+        }
+    }
+    
+    result["columns"] = columns;
+    
+    // Add data array
+    nlohmann::json data = nlohmann::json::array();
+    
     for ( fmx::uint32 r = 0; r < rows.Size(); ++r )
     {
         const fmx::DataVect& row = rows.At( r );
-        nlohmann::json obj = nlohmann::json::object();
-
+        nlohmann::json rowArray = nlohmann::json::array();
+        
         for ( fmx::uint32 c = 0; c < row.Size(); ++c )
         {
-            std::string key;
-            if ( c < columnNames.size() && !columnNames[c].empty() )
-                key = columnNames[c];
-            else
-                key = "col" + std::to_string( c + 1 );
-
-            // Handle duplicate key names by appending _N suffix
-            if ( obj.contains( key ) )
-            {
-                int suffix = 2;
-                std::string candidate;
-                do {
-                    candidate = key + "_" + std::to_string( suffix++ );
-                } while ( obj.contains( candidate ) );
-                key = candidate;
-            }
-
-            obj[key] = DataToJSON( row.At( c ) );
+            rowArray.push_back( DataToJSON( row.At( c ) ) );
         }
-        arr.push_back( obj );
+        data.push_back( rowArray );
     }
-    return arr;
+    
+    result["data"] = data;
+    return result;
 }
 
 // ============================================================================
@@ -297,6 +307,215 @@ std::string HashCacheKey( const std::string& sql, const std::string& db,
     char buf[20];
     snprintf( buf, sizeof(buf), "%016llx", static_cast<unsigned long long>( hash ) );
     return std::string( buf );
+}
+
+// ============================================================================
+// Column Name Resolution
+// ============================================================================
+
+static std::string ToLower( const std::string& str )
+{
+    std::string result;
+    result.reserve( str.size() );
+    for ( char c : str )
+        result += std::tolower( static_cast<unsigned char>( c ) );
+    return result;
+}
+
+// Find the start position of `keyword` in `haystack` (already lowercased),
+// requiring that it is surrounded by whitespace or string boundaries.
+// Returns std::string::npos if not found.
+static size_t FindKeyword( const std::string& haystack, const std::string& keyword,
+                           size_t startFrom = 0 )
+{
+    size_t pos = startFrom;
+    while ( true )
+    {
+        pos = haystack.find( keyword, pos );
+        if ( pos == std::string::npos )
+            return std::string::npos;
+
+        bool prevOk = ( pos == 0 || std::isspace( static_cast<unsigned char>( haystack[pos - 1] ) ) );
+        bool nextOk = ( pos + keyword.size() >= haystack.size() ||
+                        std::isspace( static_cast<unsigned char>( haystack[pos + keyword.size()] ) ) );
+        if ( prevOk && nextOk )
+            return pos;
+        ++pos;
+    }
+}
+
+std::vector<std::string> ExtractTableNamesFromSQL( const std::string& sql )
+{
+    std::vector<std::string> tables;
+
+    // Lowercase but preserve spaces so positions match the original sql
+    std::string lowerSql = ToLower( sql );
+
+    // Find FROM clause using word-boundary search (handles tabs/newlines too)
+    size_t fromPos = FindKeyword( lowerSql, "from" );
+
+    if ( fromPos == std::string::npos )
+        return tables;  // No FROM clause found
+
+    // Start after "FROM" — positions now align with original sql
+    size_t tableStart = fromPos + 4;
+    
+    // Skip whitespace after FROM
+    while ( tableStart < sql.length() && std::isspace( static_cast<unsigned char>( sql[tableStart] ) ) )
+        tableStart++;
+    
+    // Find end of table name by looking for common SQL keywords
+    size_t tableEnd = sql.length();
+    std::vector<std::string> stopWords = {"where", "group", "order", "limit", "offset", "join", "inner", "left", "right", "cross", "having", "union", "intersect", "except"};
+    
+    for ( const auto& word : stopWords )
+    {
+        size_t pos = FindKeyword( lowerSql, word, tableStart );
+        if ( pos != std::string::npos && pos < tableEnd )
+            tableEnd = pos;
+    }
+    
+    // Also stop at first whitespace if we haven't found a stop word
+    if ( tableEnd == sql.length() )
+    {
+        size_t spacePos = sql.find( ' ', tableStart );
+        if ( spacePos != std::string::npos )
+            tableEnd = spacePos;
+    }
+    
+    // Extract table name
+    std::string tableName = sql.substr( tableStart, tableEnd - tableStart );
+    
+    // Trim whitespace and remove quotes
+    size_t first = tableName.find_first_not_of( " \t\n\r\"`[]" );
+    size_t last = tableName.find_last_not_of( " \t\n\r\"`[]" );
+    
+    if ( first != std::string::npos && last != std::string::npos )
+    {
+        tableName = tableName.substr( first, last - first + 1 );
+        if ( !tableName.empty() )
+            tables.push_back( tableName );
+    }
+    
+    return tables;
+}
+
+std::vector<std::string> GetColumnNamesForQuery( const std::string& sql, const std::string& dbName,
+                                                  fmx::ptrtype sessionId, const fmx::ExprEnv& env )
+{
+    std::vector<std::string> columnNames;
+
+    // --- Step 1: parse the SELECT column list (case-insensitive) ---
+    // Positions are safe because ToLower preserves string length.
+    std::string lowerSql = ToLower( sql );
+    size_t selectPos = FindKeyword( lowerSql, "select" );
+    size_t fromPos   = FindKeyword( lowerSql, "from" );
+
+    bool isWildcard = false;
+
+    if ( selectPos != std::string::npos && fromPos != std::string::npos && fromPos > selectPos )
+    {
+        // Extract the raw SELECT clause from the original (non-lowercased) sql
+        // so field names keep their original casing.
+        // Skip past "SELECT" (6 chars) and any following whitespace.
+        size_t clauseStart = selectPos + 6;
+        while ( clauseStart < sql.size() && std::isspace( static_cast<unsigned char>( sql[clauseStart] ) ) )
+            ++clauseStart;
+        std::string selectClause = sql.substr( clauseStart, fromPos - clauseStart );
+        std::stringstream ss( selectClause );
+        std::string token;
+        while ( std::getline( ss, token, ',' ) )
+        {
+            size_t first = token.find_first_not_of( " \t\n\r" );
+            size_t last  = token.find_last_not_of( " \t\n\r" );
+            if ( first == std::string::npos ) continue;
+            std::string col = token.substr( first, last - first + 1 );
+
+            // Strip table prefix  (e.g. "Contacts.FirstName" → "FirstName")
+            size_t dotPos = col.find( '.' );
+            if ( dotPos != std::string::npos )
+                col = col.substr( dotPos + 1 );
+
+            if ( col == "*" )
+            {
+                isWildcard = true;
+                break;
+            }
+            columnNames.push_back( col );
+        }
+    }
+
+    // Explicit column list: return immediately — no need for FileMaker_Fields.
+    if ( !isWildcard && !columnNames.empty() )
+        return columnNames;
+
+    // --- Step 2: SELECT * — resolve ordered field list via FileMaker_Fields ---
+    columnNames.clear();
+
+    std::vector<std::string> tables = ExtractTableNamesFromSQL( sql );
+    if ( tables.size() != 1 )
+        return columnNames;  // multi-table or unparseable — caller falls back to col1/col2
+
+    std::string tableName = tables[0];
+    std::string cacheKey  = tableName + ":" + dbName;
+
+    {
+        std::lock_guard<std::mutex> lock( g_session_mutex );
+        SessionState& session = GetSessionState( sessionId );
+        auto it = session.fieldMetadataCache.find( cacheKey );
+        if ( it != session.fieldMetadataCache.end() )
+        {
+            for ( const auto& field : it->second )
+                columnNames.push_back( field.fieldName );
+            return columnNames;
+        }
+    }
+
+    // Cache miss: query FileMaker_Fields
+    fmx::TextUniquePtr expression;
+    expression->Assign( "SELECT FieldName FROM FileMaker_Fields WHERE TableName = ? ORDER BY FieldId",
+                        fmx::Text::kEncoding_UTF8 );
+
+    fmx::TextUniquePtr filename;
+    if ( !dbName.empty() )
+        StringToText( dbName, *filename );
+
+    fmx::DataVectUniquePtr sqlParams;
+    fmx::DataUniquePtr    tableParam;
+    fmx::TextUniquePtr    tableText;
+    StringToText( tableName, *tableText );
+    tableParam->SetAsText( *tableText, tableParam->GetLocale() );
+    sqlParams->PushBack( *tableParam );
+
+    fmx::RowVectUniquePtr rows;
+    fmx::errcode err = env.ExecuteFileSQL( *expression, *filename, *sqlParams, *rows );
+
+    if ( err == 0 )
+    {
+        std::vector<FieldInfo> fieldCache;
+        for ( fmx::uint32 r = 0; r < rows->Size(); ++r )
+        {
+            const fmx::DataVect& row = rows->At( r );
+            if ( row.Size() > 0 )
+            {
+                std::string fieldName = TextToString( row.AtAsText( 0 ) );
+                columnNames.push_back( fieldName );
+                FieldInfo fi;
+                fi.fieldName  = fieldName;
+                fi.fieldType  = "";
+                fi.fieldClass = "";
+                fi.fieldReps  = 1;
+                fieldCache.push_back( fi );
+            }
+        }
+        {
+            std::lock_guard<std::mutex> lock( g_session_mutex );
+            SessionState& session = GetSessionState( sessionId );
+            session.fieldMetadataCache[cacheKey] = fieldCache;
+        }
+    }
+
+    return columnNames;
 }
 
 // ============================================================================

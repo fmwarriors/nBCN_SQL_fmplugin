@@ -26,7 +26,6 @@
 		AA000000000000000000010 /* nBCN_SQL.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL.cpp; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000011 /* nBCN_SQL.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = nBCN_SQL.h; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000012 /* nBCN_SQL_Utils.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Utils.cpp; sourceTree = SOURCE_ROOT; };
-		AA0000000000000000000AA /* nBCN_SQL_Utils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = nBCN_SQL_Utils.h; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000013 /* nBCN_SQL_Registration.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Registration.cpp; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000015 /* nBCN_SQL.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = nBCN_SQL.entitlements; sourceTree = SOURCE_ROOT; };
@@ -42,6 +41,7 @@
 		AA000000000000000000020A /* nBCN_SQL_Cache.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Cache.cpp; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000021A /* nBCN_SQL_Watch.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Watch.cpp; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000022A /* nBCN_SQL_Info.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Info.cpp; sourceTree = SOURCE_ROOT; };
+		AA0000000000000000000AA /* nBCN_SQL_Utils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = nBCN_SQL_Utils.h; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -192,9 +192,13 @@
 				CLANG_ENABLE_OBJC_ARC = NO;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = nBCN_SQL.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = VM863Z55XF;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -212,10 +216,13 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = nBCN_SQL;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.0.3;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "es.ntwk.es.fmplugin.sql";
+				PRODUCT_BUNDLE_IDENTIFIER = es.ntwk.es.fmplugin.sql;
 				PRODUCT_NAME = nBCN_SQL;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 				WRAPPER_EXTENSION = fmplugin;
@@ -231,9 +238,13 @@
 				CLANG_ENABLE_OBJC_ARC = NO;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_ENTITLEMENTS = nBCN_SQL.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = VM863Z55XF;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -246,10 +257,13 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = nBCN_SQL;
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.0.3;
 				ONLY_ACTIVE_ARCH = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = "es.ntwk.es.fmplugin.sql";
+				PRODUCT_BUNDLE_IDENTIFIER = es.ntwk.es.fmplugin.sql;
 				PRODUCT_NAME = nBCN_SQL;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
 				WRAPPER_EXTENSION = fmplugin;
