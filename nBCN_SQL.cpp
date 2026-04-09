@@ -141,7 +141,6 @@ static void Do_SchemaChange( FMX_ExternCallPtr pb )
     {
         if ( !tableName.empty() )
         {
-            session.cache.invalidateByTable( tableName );
             // Invalidate field metadata cache for this table
             for ( auto it = session.fieldMetadataCache.begin();
                   it != session.fieldMetadataCache.end(); )
@@ -154,7 +153,6 @@ static void Do_SchemaChange( FMX_ExternCallPtr pb )
         }
         else
         {
-            session.cache.invalidateAll();
             session.fieldMetadataCache.clear();
         }
     }
@@ -208,73 +206,6 @@ static void Do_PluginIdle( fmx::ptrtype idleLevel, fmx::ptrtype sessionID )
         session.ddlQueue.pop();
     }
 
-    // --- Poll watched queries for this session ---
-    time_t now = time( nullptr );
-    for ( auto& [watchId, watch] : session.watches )
-    {
-        if ( now - watch.lastCheckTime < watch.intervalSeconds )
-            continue;
-
-        watch.lastCheckTime = now;
-
-        // Execute the watched query
-        fmx::ExprEnvUniquePtr env;
-        FMX_SetToCurrentEnv( &(*env) );
-
-        fmx::TextUniquePtr expression;
-        StringToText( watch.sql, *expression );
-
-        fmx::TextUniquePtr filename;
-        if ( !watch.databaseName.empty() )
-            StringToText( watch.databaseName, *filename );
-
-        fmx::DataVectUniquePtr params;
-        fmx::DataUniquePtr result;
-
-        fmx::errcode err = env->ExecuteFileSQLTextResult(
-            *expression, *filename, *params, *result,
-            static_cast<fmx::uint16>( '\t' ),
-            static_cast<fmx::uint16>( 0x0D )
-        );
-
-        if ( err != 0 )
-            continue;
-
-        std::string currentResult = TextToString( result->GetAsText() );
-
-        // Simple hash-based change detection
-        char hashBuf[20];
-        uint64_t h = 14695981039346656037ULL;
-        for ( char c : currentResult )
-        {
-            h ^= static_cast<uint64_t>( static_cast<unsigned char>( c ) );
-            h *= 1099511628211ULL;
-        }
-        snprintf( hashBuf, sizeof(hashBuf), "%016llx",
-                  static_cast<unsigned long long>( h ) );
-        std::string currentHash( hashBuf );
-
-        if ( !watch.lastResultHash.empty() && currentHash != watch.lastResultHash )
-        {
-            // Result changed -- trigger FileMaker script
-            fmx::TextUniquePtr scriptFile;  // empty = current file
-            fmx::TextUniquePtr scriptName;
-            StringToText( watch.scriptName, *scriptName );
-
-            fmx::DataUniquePtr scriptParam;
-            fmx::TextUniquePtr paramText;
-            nlohmann::json payload;
-            payload["watchId"] = watchId;
-            payload["result"] = currentResult;
-            StringToText( payload.dump(), *paramText );
-            scriptParam->SetAsText( *paramText, scriptParam->GetLocale() );
-
-            FMX_StartScript( &(*scriptFile), &(*scriptName),
-                             kFMXT_Resume, &(*scriptParam) );
-        }
-
-        watch.lastResultHash = currentHash;
-    }
 }
 
 // ============================================================================
