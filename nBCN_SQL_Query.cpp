@@ -122,3 +122,47 @@ FMX_PROC(fmx::errcode) Do_SQL_QueryRaw( short /* funcId */, const fmx::ExprEnv& 
     return MapError( sessionId, 0 );
 }
 
+
+// ============================================================================
+// SQL_AsObjects ( compactJson )
+// Converts {columns:[...], data:[[...], ...]} → [{col:val, ...}, ...]
+// ============================================================================
+
+FMX_PROC(fmx::errcode) Do_SQL_AsObjects( short /* funcId */, const fmx::ExprEnv& env,
+                                          const fmx::DataVect& parms, fmx::Data& results )
+{
+    fmx::ptrtype sessionId = env.SessionID();
+    NoError( sessionId );
+
+    if ( parms.Size() < 1 )
+        return MapError( sessionId, 960 );
+
+    std::string input = TextToString( parms.AtAsText( 0 ) );
+
+    try
+    {
+        auto j = nlohmann::json::parse( input );
+        const auto& columns = j.at( "columns" );
+        const auto& data    = j.at( "data" );
+
+        nlohmann::json result = nlohmann::json::array();
+        for ( const auto& row : data )
+        {
+            nlohmann::json obj;
+            for ( size_t c = 0; c < columns.size() && c < row.size(); ++c )
+                obj[ columns[c].get<std::string>() ] = row[c];
+            result.push_back( obj );
+        }
+
+        SetTextResult( result.dump(), results );
+    }
+    catch ( ... )
+    {
+        nlohmann::json err;
+        err["error"] = "Invalid input: expected {columns, data} JSON";
+        SetErrorResult( err.dump(), results );
+        return MapError( sessionId, 1552 );
+    }
+
+    return MapError( sessionId, 0 );
+}

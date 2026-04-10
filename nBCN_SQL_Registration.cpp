@@ -116,6 +116,12 @@ void RegisterAllFunctions( fmx::int16 version )
              "SQL Version|Plugin version, build date, FM version, active features",
              0, 0, flags, Do_SQL_Version );
 
+    RegFunc( *pluginID, kFunc_SQL_AsObjects,
+             "SQL_AsObjects",
+             "SQL_AsObjects( compactJson )",
+             "SQL AsObjects|Convert {columns,data} compact result to array of objects",
+             1, 1, flags, Do_SQL_AsObjects );
+
     // ------------------------------------------------------------------
     // Error Tracking
     // ------------------------------------------------------------------
@@ -196,6 +202,7 @@ void UnregisterAllFunctions( fmx::int16 version )
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Tables );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Columns );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Version );
+    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_AsObjects );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastError );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastDDLError );
 

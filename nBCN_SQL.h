@@ -27,7 +27,7 @@ static const char* kPluginID              = "nBCN";
 static const char* kCompanyName           = "nBCN Software";
 static const char* kPluginName            = "nBCN SQL advanced";
 static const char* kPluginDescription     = "Provides advanced SQL capabilities";
-static const char* kPluginVersion         = "1.0.7";
+static const char* kPluginVersion         = "1.0.9";
 static const char* kPluginOptionsString   = "nBCN1nnYYYn";
 static const int   kMinAPIVersion         = 54;  // FileMaker 13 — minimum for core SQL
 
@@ -48,6 +48,7 @@ enum FunctionID : short
     kFunc_SQL_LastProfile       = 118,
     kFunc_SQL_Analyze           = 119,
     kFunc_SQL_Version           = 120,
+    kFunc_SQL_AsObjects         = 121,
 
     kFunc_SQL_LastError         = 990,
     kFunc_SQL_LastDDLError      = 991,
@@ -126,6 +127,7 @@ void UnregisterAllFunctions( fmx::int16 version );
 // Query (nBCN_SQL_Query.cpp)
 FMX_PROC(fmx::errcode) Do_SQL_Query( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
 FMX_PROC(fmx::errcode) Do_SQL_QueryRaw( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
+FMX_PROC(fmx::errcode) Do_SQL_AsObjects( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
 
 // Execute (nBCN_SQL_Execute.cpp)
 FMX_PROC(fmx::errcode) Do_SQL_Execute( short funcId, const fmx::ExprEnv& env, const fmx::DataVect& parms, fmx::Data& results );
