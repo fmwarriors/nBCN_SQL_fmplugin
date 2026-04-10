@@ -14,38 +14,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Version( short /* funcId */, const fmx::ExprEnv& e
     v["version"] = kPluginVersion;
     v["build"] = __DATE__;
     v["api_version"] = g_api_version;
-    v["min_api"] = 54;  // FM 13 minimum for core SQL
+    v["min_api"] = kMinAPIVersion;
     v["plugin_id"] = kPluginID;
-
-    // Active features based on detected API version
-    nlohmann::json features = nlohmann::json::array();
-    features.push_back( "json" );
-    features.push_back( "params" );
-    features.push_back( "ddl" );
-    features.push_back( "cache" );
-    features.push_back( "batch" );
-    features.push_back( "import" );
-    features.push_back( "container" );
-    features.push_back( "schema" );
-    features.push_back( "watch" );
-
-    if ( g_api_version >= 57 )
-    {
-        features.push_back( "script_step" );
-        features.push_back( "error_detail" );
-    }
-    if ( g_api_version >= 68 )
-    {
-        features.push_back( "timing" );
-        features.push_back( "profiling" );
-        features.push_back( "analyze" );
-    }
-    if ( g_schema_change_available )
-    {
-        features.push_back( "schema_change_callback" );
-    }
-
-    v["features"] = features;
 
     SetTextResult( v.dump(), results );
     return MapError( sessionId, 0 );
