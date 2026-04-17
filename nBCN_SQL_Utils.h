@@ -68,6 +68,14 @@ std::string HashCacheKey( const std::string& sql, const std::string& db,
                           const fmx::DataVect& parms, fmx::uint32 startIndex );
 
 // ============================================================================
+// SQL Normalization
+// ============================================================================
+
+// Strip block comments (/* ... */), line comments (--), FileMaker ¶,
+// CR/LF/TAB → space, collapse runs of spaces, trim.
+std::string NormalizeSQL( const std::string& sql );
+
+// ============================================================================
 // Column Name Resolution
 // ============================================================================
 

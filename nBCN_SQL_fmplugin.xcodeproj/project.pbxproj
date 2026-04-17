@@ -14,11 +14,8 @@
 		AA000000000000000000024 /* nBCN_SQL_Query.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000001A /* nBCN_SQL_Query.cpp */; };
 		AA000000000000000000025 /* nBCN_SQL_Execute.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000001B /* nBCN_SQL_Execute.cpp */; };
 		AA000000000000000000026 /* nBCN_SQL_Batch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000001C /* nBCN_SQL_Batch.cpp */; };
-		AA000000000000000000027 /* nBCN_SQL_Import.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000001D /* nBCN_SQL_Import.cpp */; };
 		AA000000000000000000028 /* nBCN_SQL_Container.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000001E /* nBCN_SQL_Container.cpp */; };
 		AA000000000000000000029 /* nBCN_SQL_Schema.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000001F /* nBCN_SQL_Schema.cpp */; };
-		AA00000000000000000002A /* nBCN_SQL_Cache.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020A /* nBCN_SQL_Cache.cpp */; };
-		AA00000000000000000002B /* nBCN_SQL_Watch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000021A /* nBCN_SQL_Watch.cpp */; };
 		AA00000000000000000002C /* nBCN_SQL_Info.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000022A /* nBCN_SQL_Info.cpp */; };
 /* End PBXBuildFile section */
 
@@ -35,11 +32,8 @@
 		AA00000000000000000001A /* nBCN_SQL_Query.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Query.cpp; sourceTree = SOURCE_ROOT; };
 		AA00000000000000000001B /* nBCN_SQL_Execute.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Execute.cpp; sourceTree = SOURCE_ROOT; };
 		AA00000000000000000001C /* nBCN_SQL_Batch.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Batch.cpp; sourceTree = SOURCE_ROOT; };
-		AA00000000000000000001D /* nBCN_SQL_Import.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Import.cpp; sourceTree = SOURCE_ROOT; };
 		AA00000000000000000001E /* nBCN_SQL_Container.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Container.cpp; sourceTree = SOURCE_ROOT; };
 		AA00000000000000000001F /* nBCN_SQL_Schema.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Schema.cpp; sourceTree = SOURCE_ROOT; };
-		AA000000000000000000020A /* nBCN_SQL_Cache.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Cache.cpp; sourceTree = SOURCE_ROOT; };
-		AA000000000000000000021A /* nBCN_SQL_Watch.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Watch.cpp; sourceTree = SOURCE_ROOT; };
 		AA000000000000000000022A /* nBCN_SQL_Info.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = nBCN_SQL_Info.cpp; sourceTree = SOURCE_ROOT; };
 		AA0000000000000000000AA /* nBCN_SQL_Utils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = nBCN_SQL_Utils.h; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -78,11 +72,8 @@
 				AA00000000000000000001A /* nBCN_SQL_Query.cpp */,
 				AA00000000000000000001B /* nBCN_SQL_Execute.cpp */,
 				AA00000000000000000001C /* nBCN_SQL_Batch.cpp */,
-				AA00000000000000000001D /* nBCN_SQL_Import.cpp */,
 				AA00000000000000000001E /* nBCN_SQL_Container.cpp */,
 				AA00000000000000000001F /* nBCN_SQL_Schema.cpp */,
-				AA000000000000000000020A /* nBCN_SQL_Cache.cpp */,
-				AA000000000000000000021A /* nBCN_SQL_Watch.cpp */,
 				AA000000000000000000022A /* nBCN_SQL_Info.cpp */,
 				AA000000000000000000014 /* Info.plist */,
 				AA000000000000000000015 /* nBCN_SQL.entitlements */,
@@ -171,11 +162,8 @@
 				AA000000000000000000024 /* nBCN_SQL_Query.cpp in Sources */,
 				AA000000000000000000025 /* nBCN_SQL_Execute.cpp in Sources */,
 				AA000000000000000000026 /* nBCN_SQL_Batch.cpp in Sources */,
-				AA000000000000000000027 /* nBCN_SQL_Import.cpp in Sources */,
 				AA000000000000000000028 /* nBCN_SQL_Container.cpp in Sources */,
 				AA000000000000000000029 /* nBCN_SQL_Schema.cpp in Sources */,
-				AA00000000000000000002A /* nBCN_SQL_Cache.cpp in Sources */,
-				AA00000000000000000002B /* nBCN_SQL_Watch.cpp in Sources */,
 				AA00000000000000000002C /* nBCN_SQL_Info.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

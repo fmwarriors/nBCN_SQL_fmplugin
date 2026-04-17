@@ -54,18 +54,6 @@ void RegisterAllFunctions( fmx::int16 version )
              "SQL QueryRaw|Legacy separator-delimited output for backward compatibility",
              3, 4, flags, Do_SQL_QueryRaw );
 
-    RegFunc( *pluginID, kFunc_SQL_QueryPage,
-             "SQL_QueryPage",
-             "SQL_QueryPage( sql ; pageSize ; offset ; { databaseName ; params... } )",
-             "SQL QueryPage|Paginated SELECT via OFFSET/FETCH FIRST",
-             3, -1, flags, Do_SQL_QueryPage );
-
-    RegFunc( *pluginID, kFunc_SQL_QueryCached,
-             "SQL_QueryCached",
-             "SQL_QueryCached( sql ; ttlSeconds ; { databaseName ; params... } )",
-             "SQL QueryCached|SELECT with in-memory LRU cache",
-             2, -1, flags, Do_SQL_QueryCached );
-
     // ------------------------------------------------------------------
     // Execute / DDL
     // ------------------------------------------------------------------
@@ -83,7 +71,7 @@ void RegisterAllFunctions( fmx::int16 version )
              0, 0, flags, Do_SQL_DDLStatus );
 
     // ------------------------------------------------------------------
-    // Batch / Import
+    // Batch
     // ------------------------------------------------------------------
 
     RegFunc( *pluginID, kFunc_SQL_Batch,
@@ -91,12 +79,6 @@ void RegisterAllFunctions( fmx::int16 version )
              "SQL_Batch( jsonStatements ; { databaseName ; stopOnError } )",
              "SQL Batch|Execute JSON array of SQL statements sequentially",
              1, 3, flags, Do_SQL_Batch );
-
-    RegFunc( *pluginID, kFunc_SQL_Import,
-             "SQL_Import",
-             "SQL_Import( data ; tableName ; format ; { optionsJson } )",
-             "SQL Import|Bulk insert CSV/JSON/NDJSON",
-             3, 4, flags, Do_SQL_Import );
 
     // ------------------------------------------------------------------
     // Container
@@ -125,50 +107,6 @@ void RegisterAllFunctions( fmx::int16 version )
              1, 2, flags, Do_SQL_Columns );
 
     // ------------------------------------------------------------------
-    // Cache Management
-    // ------------------------------------------------------------------
-
-    RegFunc( *pluginID, kFunc_SQL_CacheInvalidate,
-             "SQL_CacheInvalidate",
-             "SQL_CacheInvalidate( { pattern } )",
-             "SQL CacheInvalidate|Invalidate cache entries matching pattern",
-             0, 1, flags, Do_SQL_CacheInvalidate );
-
-    RegFunc( *pluginID, kFunc_SQL_CacheStats,
-             "SQL_CacheStats",
-             "SQL_CacheStats",
-             "SQL CacheStats|Cache statistics: entries, hits, misses, size",
-             0, 0, flags, Do_SQL_CacheStats );
-
-    RegFunc( *pluginID, kFunc_SQL_CacheConfig,
-             "SQL_CacheConfig",
-             "SQL_CacheConfig( { maxBytesPerSession ; defaultTTLSeconds } )",
-             "SQL CacheConfig|Configure per-session LRU cache limits",
-             0, 2, flags, Do_SQL_CacheConfig );
-
-    // ------------------------------------------------------------------
-    // Reactive Queries
-    // ------------------------------------------------------------------
-
-    RegFunc( *pluginID, kFunc_SQL_Watch,
-             "SQL_Watch",
-             "SQL_Watch( watchId ; sql ; scriptName ; { intervalSeconds ; databaseName } )",
-             "SQL Watch|Register a polling query that triggers a script on change",
-             3, 5, flags, Do_SQL_Watch );
-
-    RegFunc( *pluginID, kFunc_SQL_Unwatch,
-             "SQL_Unwatch",
-             "SQL_Unwatch( watchId )",
-             "SQL Unwatch|Remove a watch",
-             1, 1, flags, Do_SQL_Unwatch );
-
-    RegFunc( *pluginID, kFunc_SQL_WatchList,
-             "SQL_WatchList",
-             "SQL_WatchList",
-             "SQL WatchList|JSON list of active watches",
-             0, 0, flags, Do_SQL_WatchList );
-
-    // ------------------------------------------------------------------
     // Version / Utility (always registered)
     // ------------------------------------------------------------------
 
@@ -177,6 +115,12 @@ void RegisterAllFunctions( fmx::int16 version )
              "SQL_Version",
              "SQL Version|Plugin version, build date, FM version, active features",
              0, 0, flags, Do_SQL_Version );
+
+    RegFunc( *pluginID, kFunc_SQL_AsObjects,
+             "SQL_AsObjects",
+             "SQL_AsObjects( compactJson )",
+             "SQL AsObjects|Convert {columns,data} compact result to array of objects",
+             1, 1, flags, Do_SQL_AsObjects );
 
     // ------------------------------------------------------------------
     // Error Tracking
@@ -200,12 +144,6 @@ void RegisterAllFunctions( fmx::int16 version )
 
     if ( version >= 68 )
     {
-        RegFunc( *pluginID, kFunc_SQL_QueryTimed,
-                 "SQL_QueryTimed",
-                 "SQL_QueryTimed( sql ; { databaseName ; params... } )",
-                 "SQL QueryTimed|SELECT with microsecond execution timing",
-                 1, -1, flags, Do_SQL_QueryTimed );
-
         RegFunc( *pluginID, kFunc_SQL_LastProfile,
                  "SQL_LastProfile",
                  "SQL_LastProfile",
@@ -257,29 +195,20 @@ void UnregisterAllFunctions( fmx::int16 version )
     // Core functions (always registered)
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Query );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_QueryRaw );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_QueryPage );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_QueryCached );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Execute );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_DDLStatus );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Batch );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Import );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_QueryContainer );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Tables );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Columns );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_CacheInvalidate );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_CacheStats );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_CacheConfig );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Watch );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Unwatch );
-    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_WatchList );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Version );
+    fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_AsObjects );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastError );
     fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastDDLError );
 
     // Timing-dependent (FM 19.6+)
     if ( version >= 68 )
     {
-        fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_QueryTimed );
         fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_LastProfile );
         fmx::ExprEnv::UnRegisterExternalFunction( *pluginID, kFunc_SQL_Analyze );
     }

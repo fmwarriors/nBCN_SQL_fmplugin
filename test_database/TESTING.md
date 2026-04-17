@@ -467,109 +467,6 @@ Show Custom Dialog [ "DDL DROP result" ; $STATUS ]
 
 ---
 
-## 8. TEST SQL_QueryPage
-
-```
-# TEST SQL_QueryPage
-
-# SQL_QueryPage ( sql ; pageSize ; offset ; { databaseName ; params... } )
-# Appends OFFSET/FETCH FIRST to SQL automatically.
-# Returns envelope: {"data":[...],"offset":N,"page_size":N,"has_more":bool}
-
-Set Variable [ $DB ; "nBCN_SQL_TEST" ]
-Set Variable [ $RESULT ; "" ]
-
-# --- Test A: First page (2 rows, offset 0) ---
-Set Variable [ $RESULT ; SQL_QueryPage ( "SELECT first_name, last_name, company FROM contact WHERE sku LIKE 'TEST-%' ORDER BY id" ; 2 ; 0 ; $DB ) ]
-
-Set Variable [ $DATA ; JSONGetElement ( $RESULT ; "data" ) ]
-Set Variable [ $HAS_MORE ; JSONGetElement ( $RESULT ; "has_more" ) ]
-Set Variable [ $OFFSET ; JSONGetElement ( $RESULT ; "offset" ) ]
-Set Variable [ $ROW_COUNT ; ValueCount ( JSONListKeys ( $DATA ; "" ) ) ]
-
-If [ $ROW_COUNT = 2 and $HAS_MORE = 1 and $OFFSET = 0 ]
-    Show Custom Dialog [ "PASS: SQL_QueryPage page 1" ; "2 rows, has_more=true" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_QueryPage page 1" ; $RESULT ]
-End If
-
-# --- Test B: Second page (2 rows, offset 2) ---
-Set Variable [ $RESULT ; SQL_QueryPage ( "SELECT first_name, last_name, company FROM contact WHERE sku LIKE 'TEST-%' ORDER BY id" ; 2 ; 2 ; $DB ) ]
-
-Set Variable [ $HAS_MORE ; JSONGetElement ( $RESULT ; "has_more" ) ]
-Set Variable [ $DATA ; JSONGetElement ( $RESULT ; "data" ) ]
-Set Variable [ $ROW_COUNT ; ValueCount ( JSONListKeys ( $DATA ; "" ) ) ]
-
-If [ $ROW_COUNT = 2 and $HAS_MORE = 1 ]
-    Show Custom Dialog [ "PASS: SQL_QueryPage page 2" ; "2 rows, has_more=true (1 more row remains)" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_QueryPage page 2" ; $RESULT ]
-End If
-
-# --- Test C: Last page (offset 4, only 1 row left) ---
-Set Variable [ $RESULT ; SQL_QueryPage ( "SELECT first_name, last_name, company FROM contact WHERE sku LIKE 'TEST-%' ORDER BY id" ; 2 ; 4 ; $DB ) ]
-
-Set Variable [ $HAS_MORE ; JSONGetElement ( $RESULT ; "has_more" ) ]
-Set Variable [ $DATA ; JSONGetElement ( $RESULT ; "data" ) ]
-Set Variable [ $ROW_COUNT ; ValueCount ( JSONListKeys ( $DATA ; "" ) ) ]
-
-If [ $ROW_COUNT = 1 and $HAS_MORE = 0 ]
-    Show Custom Dialog [ "PASS: SQL_QueryPage last page" ; "1 row, has_more=false" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_QueryPage last page" ; $RESULT ]
-End If
-
-# --- Test D: Pagination with bind params ---
-Set Variable [ $RESULT ; SQL_QueryPage ( "SELECT first_name, company FROM contact WHERE company = ? AND sku LIKE 'TEST-%' ORDER BY first_name" ; 1 ; 0 ; $DB ; "Globex" ) ]
-
-Set Variable [ $DATA ; JSONGetElement ( $RESULT ; "data" ) ]
-Set Variable [ $HAS_MORE ; JSONGetElement ( $RESULT ; "has_more" ) ]
-Set Variable [ $ROW_COUNT ; ValueCount ( JSONListKeys ( $DATA ; "" ) ) ]
-Show Custom Dialog [ "SQL_QueryPage + params" ; $ROW_COUNT & " row(s), has_more=" & $HAS_MORE & ": " & $DATA ]
-```
-
----
-
-## 9. TEST SQL_QueryTimed
-
-```
-# TEST SQL_QueryTimed
-
-# SQL_QueryTimed ( sql ; { databaseName ; params... } )
-# SELECT with microsecond execution timing.
-# Requires FM 19.6+ (API >= 68). Returns envelope:
-# {"data":[...],"execution_us":N,"rows":N}
-
-Set Variable [ $DB ; "nBCN_SQL_TEST" ]
-Set Variable [ $RESULT ; "" ]
-
-Set Variable [ $RESULT ; SQL_QueryTimed ( "SELECT first_name, last_name, company FROM contact WHERE sku LIKE 'TEST-%' ORDER BY id" ; $DB ) ]
-
-Set Variable [ $EXEC_US ; JSONGetElement ( $RESULT ; "execution_us" ) ]
-Set Variable [ $ROWS    ; JSONGetElement ( $RESULT ; "rows" ) ]
-Set Variable [ $DATA    ; JSONGetElement ( $RESULT ; "data" ) ]
-
-If [ IsEmpty ( $EXEC_US ) or IsEmpty ( $ROWS ) ]
-    # May fail on FM < 19.6 -- check if function is registered
-    Set Variable [ $ERR ; Get ( LastError ) ]
-    If [ $ERR = 1552 ]
-        Show Custom Dialog [ "SKIP: SQL_QueryTimed" ; "Requires FM 19.6+. Error: " & Get ( LastExternalErrorDetail ) ]
-    Else
-        Show Custom Dialog [ "FAIL: SQL_QueryTimed" ; $RESULT ]
-    End If
-Else
-    Show Custom Dialog [ "PASS: SQL_QueryTimed" ; $ROWS & " rows in " & $EXEC_US & " microseconds" ]
-End If
-
-# Test with bind param
-Set Variable [ $RESULT ; SQL_QueryTimed ( "SELECT first_name, job_title FROM contact WHERE company = ? AND sku LIKE 'TEST-%'" ; $DB ; "Acme Corp" ) ]
-Set Variable [ $EXEC_US ; JSONGetElement ( $RESULT ; "execution_us" ) ]
-Set Variable [ $ROWS    ; JSONGetElement ( $RESULT ; "rows" ) ]
-Show Custom Dialog [ "SQL_QueryTimed + param" ; $ROWS & " rows in " & $EXEC_US & "us" ]
-```
-
----
-
 ## 10. TEST SQL_LastProfile
 
 ```
@@ -583,7 +480,7 @@ Show Custom Dialog [ "SQL_QueryTimed + param" ; $ROWS & " rows in " & $EXEC_US &
 Set Variable [ $DB ; "nBCN_SQL_TEST" ]
 
 # First, run a query so there's something to profile
-Set Variable [ $DUMMY ; SQL_QueryTimed ( "SELECT * FROM contact WHERE id = ?" ; $DB ; 9901 ) ]
+Set Variable [ $DUMMY ; SQL_Query ( "SELECT * FROM contact WHERE id = ?" ; $DB ; 9901 ) ]
 
 Set Variable [ $RESULT ; "" ]
 Set Variable [ $RESULT ; SQL_LastProfile ]
@@ -647,99 +544,6 @@ Set Variable [ $RESULT ; SQL_Analyze ( "SELECT first_name, email FROM contact WH
 Set Variable [ $NOTES ; JSONGetElement ( $RESULT ; "notes" ) ]
 Set Variable [ $TIMING ; JSONGetElement ( $RESULT ; "timing_us" ) ]
 Show Custom Dialog [ "SQL_Analyze filtered" ; "Timing: " & $TIMING & "us" & Char(13) & "Notes: " & $NOTES ]
-```
-
----
-
-## 12. TEST SQL_QueryCached + SQL_CacheStats + SQL_CacheInvalidate + SQL_CacheConfig
-
-```
-# TEST SQL_QueryCached + Cache Management (Combined)
-
-# SQL_QueryCached ( sql ; ttlSeconds ; { databaseName ; params... } )
-# Caches SELECT results in per-session LRU cache.
-# Returns cached result on subsequent calls within TTL.
-#
-# SQL_CacheConfig ( { maxBytesPerSession ; defaultTTLSeconds } )
-# SQL_CacheStats ()  -> {"entries":N,"hits":N,"misses":N,"size_bytes":N,"max_bytes":N}
-# SQL_CacheInvalidate ( { pattern } )
-
-Set Variable [ $DB ; "nBCN_SQL_TEST" ]
-Set Variable [ $RESULT ; "" ]
-
-# --- Step 1: Configure cache ---
-Set Variable [ $CFG ; SQL_CacheConfig ( 5242880 ; 60 ) ]
-# Sets 5MB max, 60s default TTL
-
-# --- Step 2: Check initial cache stats (should be empty) ---
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $ENTRIES ; JSONGetElement ( $STATS ; "entries" ) ]
-Set Variable [ $HITS    ; JSONGetElement ( $STATS ; "hits" ) ]
-Set Variable [ $MISSES  ; JSONGetElement ( $STATS ; "misses" ) ]
-Show Custom Dialog [ "Cache initial state" ; "Entries: " & $ENTRIES & " Hits: " & $HITS & " Misses: " & $MISSES ]
-
-# --- Step 3: First cached query (cache MISS) ---
-Set Variable [ $RESULT1 ; SQL_QueryCached ( "SELECT first_name, last_name, company FROM contact WHERE sku LIKE 'TEST-%' ORDER BY id" ; 30 ; $DB ) ]
-
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $MISSES ; JSONGetElement ( $STATS ; "misses" ) ]
-# Misses should now be 1
-If [ $MISSES = 1 ]
-    Show Custom Dialog [ "PASS: Cache miss" ; "First call was a miss as expected" ]
-End If
-
-# --- Step 4: Same query again (cache HIT) ---
-Set Variable [ $RESULT2 ; SQL_QueryCached ( "SELECT first_name, last_name, company FROM contact WHERE sku LIKE 'TEST-%' ORDER BY id" ; 30 ; $DB ) ]
-
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $HITS ; JSONGetElement ( $STATS ; "hits" ) ]
-# Hits should now be 1
-If [ $HITS = 1 ]
-    Show Custom Dialog [ "PASS: Cache hit" ; "Second call was a hit" ]
-End If
-
-# Verify both results are identical
-If [ $RESULT1 = $RESULT2 ]
-    Show Custom Dialog [ "PASS: Cache consistency" ; "Cached result matches original" ]
-Else
-    Show Custom Dialog [ "FAIL: Cache consistency" ; "Results differ!" ]
-End If
-
-# --- Step 5: Check SQL_LastProfile shows cached=true ---
-Set Variable [ $PROFILE ; SQL_LastProfile ]
-Set Variable [ $CACHED ; JSONGetElement ( $PROFILE ; "cached" ) ]
-If [ $CACHED = 1 ]
-    Show Custom Dialog [ "PASS: Profile shows cached" ; $PROFILE ]
-End If
-
-# --- Step 6: Different query (different cache key, another miss) ---
-Set Variable [ $RESULT3 ; SQL_QueryCached ( "SELECT first_name FROM contact WHERE company = ? AND sku LIKE 'TEST-%'" ; 30 ; $DB ; "Globex" ) ]
-
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $ENTRIES ; JSONGetElement ( $STATS ; "entries" ) ]
-# Should now be 2 entries
-If [ $ENTRIES = 2 ]
-    Show Custom Dialog [ "PASS: Multiple cache entries" ; "2 cached queries" ]
-End If
-
-# --- Step 7: Invalidate by pattern ---
-Set Variable [ $INV ; SQL_CacheInvalidate ( "contact" ) ]
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $ENTRIES ; JSONGetElement ( $STATS ; "entries" ) ]
-If [ $ENTRIES = 0 ]
-    Show Custom Dialog [ "PASS: Cache invalidate by pattern" ; "All contact entries cleared" ]
-Else
-    Show Custom Dialog [ "INFO: Cache invalidate" ; $ENTRIES & " entries remain. Stats: " & $STATS ]
-End If
-
-# --- Step 8: Invalidate all ---
-Set Variable [ $DUMMY ; SQL_QueryCached ( "SELECT COUNT(*) FROM contact" ; 60 ; $DB ) ]
-Set Variable [ $INV ; SQL_CacheInvalidate ]
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $ENTRIES ; JSONGetElement ( $STATS ; "entries" ) ]
-If [ $ENTRIES = 0 ]
-    Show Custom Dialog [ "PASS: Cache invalidate all" ; "All entries cleared" ]
-End If
 ```
 
 ---
@@ -822,86 +626,6 @@ End If
 
 # Cleanup batch test rows
 Set Variable [ $DEL ; SQL_Execute ( "DELETE FROM contact WHERE sku = 'TEST-BATCH'" ; $DB ) ]
-```
-
----
-
-## 14. TEST SQL_Import
-
-```
-# TEST SQL_Import
-
-# SQL_Import ( data ; tableName ; format ; { optionsJson } )
-# Bulk insert from CSV, JSON, or NDJSON.
-# CSV: first row = headers (column names), subsequent rows = data.
-# JSON: array of objects, keys = column names.
-# NDJSON: one JSON object per line.
-# Returns: {"inserted":N,"failed":N,"errors":[]}
-
-Set Variable [ $DB ; "nBCN_SQL_TEST" ]
-Set Variable [ $RESULT ; "" ]
-
-# --- Test A: CSV import ---
-Set Variable [ $CSV ; "id,first_name,last_name,name,email,company,sku" & Char(13) &
-    "9920,Leo,Tan,Leo Tan,leo@test.com,ImportCo,TEST-IMPORT" & Char(13) &
-    "9921,Mia,Yip,Mia Yip,mia@test.com,ImportCo,TEST-IMPORT" & Char(13) &
-    "9922,Ned,Cho,Ned Cho,ned@test.com,ImportCo,TEST-IMPORT"
-]
-
-Set Variable [ $RESULT ; SQL_Import ( $CSV ; "contact" ; "csv" ) ]
-
-Set Variable [ $INSERTED ; JSONGetElement ( $RESULT ; "inserted" ) ]
-Set Variable [ $FAILED   ; JSONGetElement ( $RESULT ; "failed" ) ]
-
-If [ $INSERTED = 3 and $FAILED = 0 ]
-    Show Custom Dialog [ "PASS: SQL_Import CSV" ; "3 rows inserted" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_Import CSV" ; $RESULT ]
-End If
-
-# Verify
-Set Variable [ $CHECK ; SQL_Query ( "SELECT first_name FROM contact WHERE id = ?" ; $DB ; 9920 ) ]
-If [ JSONGetElement ( $CHECK ; "[0].first_name" ) = "Leo" ]
-    Show Custom Dialog [ "PASS: CSV data verified" ; "Leo found at id=9920" ]
-End If
-
-# --- Test B: JSON array import ---
-Set Variable [ $JSON_DATA ; "[" &
-    "{\"id\":9930,\"first_name\":\"Ora\",\"last_name\":\"Zhu\",\"name\":\"Ora Zhu\",\"email\":\"ora@test.com\",\"sku\":\"TEST-IMPORT\"}," &
-    "{\"id\":9931,\"first_name\":\"Pat\",\"last_name\":\"Wan\",\"name\":\"Pat Wan\",\"email\":\"pat@test.com\",\"sku\":\"TEST-IMPORT\"}" &
-"]" ]
-
-Set Variable [ $RESULT ; SQL_Import ( $JSON_DATA ; "contact" ; "json" ) ]
-
-Set Variable [ $INSERTED ; JSONGetElement ( $RESULT ; "inserted" ) ]
-If [ $INSERTED = 2 ]
-    Show Custom Dialog [ "PASS: SQL_Import JSON" ; "2 rows inserted" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_Import JSON" ; $RESULT ]
-End If
-
-# --- Test C: NDJSON import ---
-Set Variable [ $NDJSON ; "{\"id\":9940,\"first_name\":\"Qin\",\"last_name\":\"Hu\",\"name\":\"Qin Hu\",\"email\":\"qin@test.com\",\"sku\":\"TEST-IMPORT\"}" & Char(10) &
-    "{\"id\":9941,\"first_name\":\"Ray\",\"last_name\":\"Fu\",\"name\":\"Ray Fu\",\"email\":\"ray@test.com\",\"sku\":\"TEST-IMPORT\"}" ]
-
-Set Variable [ $RESULT ; SQL_Import ( $NDJSON ; "contact" ; "ndjson" ) ]
-
-Set Variable [ $INSERTED ; JSONGetElement ( $RESULT ; "inserted" ) ]
-If [ $INSERTED = 2 ]
-    Show Custom Dialog [ "PASS: SQL_Import NDJSON" ; "2 rows inserted" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_Import NDJSON" ; $RESULT ]
-End If
-
-# --- Test D: Bad format ---
-Set Variable [ $RESULT ; SQL_Import ( "data" ; "contact" ; "xml" ) ]
-Set Variable [ $ERR ; Get ( LastError ) ]
-If [ $ERR = 1552 ]
-    Show Custom Dialog [ "PASS: SQL_Import bad format" ; "Error: " & Get ( LastExternalErrorDetail ) ]
-End If
-
-# Cleanup imported rows
-Set Variable [ $DEL ; SQL_Execute ( "DELETE FROM contact WHERE sku = 'TEST-IMPORT'" ; $DB ) ]
 ```
 
 ---
@@ -1080,82 +804,6 @@ Set Variable [ $R ; SQL_Execute ( "UPDATE contact SET photo_content = NULL, phot
 
 ---
 
-## 16. TEST SQL_Watch + SQL_WatchList + SQL_Unwatch
-
-```
-# TEST SQL_Watch + SQL_WatchList + SQL_Unwatch (Combined)
-
-# SQL_Watch ( watchId ; sql ; scriptName ; { intervalSeconds ; databaseName } )
-# Registers a query to be re-executed on idle. If the result changes,
-# the named script is triggered via FMX_StartScript with a JSON parameter:
-# {"watchId":"...","result":"..."}
-#
-# SQL_WatchList ()
-# Returns JSON array of active watches.
-#
-# SQL_Unwatch ( watchId )
-# Removes a watch.
-#
-# NOTE: Change detection happens during idle callbacks. On desktop,
-# idle fires every ~30s when user is inactive, more frequently during scripting.
-
-Set Variable [ $DB ; "nBCN_SQL_TEST" ]
-Set Variable [ $RESULT ; "" ]
-
-# --- Step 1: Register a watch ---
-Set Variable [ $RESULT ; SQL_Watch ( "contact_count" ; "SELECT COUNT(*) FROM contact" ; "OnContactCountChange" ; 10 ; $DB ) ]
-
-If [ JSONGetElement ( $RESULT ; "status" ) = "ok" ]
-    Show Custom Dialog [ "PASS: SQL_Watch registered" ; "watchId: " & JSONGetElement ( $RESULT ; "watchId" ) & " interval: " & JSONGetElement ( $RESULT ; "interval" ) & "s" ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_Watch" ; $RESULT ]
-End If
-
-# --- Step 2: Register a second watch ---
-Set Variable [ $RESULT2 ; SQL_Watch ( "test_rows" ; "SELECT COUNT(*) FROM contact WHERE sku LIKE 'TEST-%'" ; "OnTestRowChange" ; 15 ; $DB ) ]
-
-# --- Step 3: List all watches ---
-Set Variable [ $LIST ; SQL_WatchList ]
-
-Set Variable [ $COUNT ; ValueCount ( JSONListKeys ( $LIST ; "" ) ) ]
-If [ $COUNT = 2 ]
-    Show Custom Dialog [ "PASS: SQL_WatchList" ; "2 watches active: " & $LIST ]
-Else
-    Show Custom Dialog [ "FAIL: SQL_WatchList" ; "Expected 2, got " & $COUNT & ": " & $LIST ]
-End If
-
-# --- Step 4: Remove one watch ---
-Set Variable [ $RESULT ; SQL_Unwatch ( "test_rows" ) ]
-If [ JSONGetElement ( $RESULT ; "status" ) = "ok" ]
-    Show Custom Dialog [ "PASS: SQL_Unwatch" ; "test_rows removed" ]
-End If
-
-# --- Step 5: Verify list now has 1 ---
-Set Variable [ $LIST ; SQL_WatchList ]
-Set Variable [ $COUNT ; ValueCount ( JSONListKeys ( $LIST ; "" ) ) ]
-If [ $COUNT = 1 ]
-    Show Custom Dialog [ "PASS: WatchList after unwatch" ; "1 watch remaining: " & $LIST ]
-End If
-
-# --- Step 6: Unwatch non-existent (should return not_found) ---
-Set Variable [ $RESULT ; SQL_Unwatch ( "nonexistent" ) ]
-If [ JSONGetElement ( $RESULT ; "status" ) = "not_found" ]
-    Show Custom Dialog [ "PASS: Unwatch not_found" ; "Correctly returned not_found" ]
-End If
-
-# --- Step 7: Cleanup ---
-Set Variable [ $RESULT ; SQL_Unwatch ( "contact_count" ) ]
-
-# NOTE: To fully test change detection, create a script named "OnContactCountChange"
-# that logs the parameter it receives. Then:
-# 1. Register the watch (above)
-# 2. Wait 30+ seconds (or run a script to trigger idle)
-# 3. INSERT a new row into contact from another window
-# 4. Wait for idle to fire -- the plugin should detect the change and trigger the script
-```
-
----
-
 ## 17. COMBINED TEST: Full CRUD Lifecycle
 
 ```
@@ -1201,18 +849,6 @@ If [ $COUNT <> 2 ]
     Exit Script [ Result: "FAIL" ]
 End If
 
-# --- Paginated read ---
-Set Variable [ $PAGE ; SQL_QueryPage ( "SELECT first_name, company FROM contact WHERE sku = 'TEST-CRUD' ORDER BY id" ; 1 ; 0 ; $DB ) ]
-Set Variable [ $HAS_MORE ; JSONGetElement ( $PAGE ; "has_more" ) ]
-If [ $HAS_MORE = 1 ]
-    Show Custom Dialog [ "PASS: CRUD pagination" ; "Page 1 of 2" ]
-End If
-
-# --- Timed read ---
-Set Variable [ $TIMED ; SQL_QueryTimed ( "SELECT * FROM contact WHERE sku = 'TEST-CRUD'" ; $DB ) ]
-Set Variable [ $US ; JSONGetElement ( $TIMED ; "execution_us" ) ]
-Show Custom Dialog [ "CRUD Timing" ; "Query took " & $US & " microseconds" ]
-
 # --- Schema introspection ---
 Set Variable [ $COLS ; SQL_Columns ( "contact" ; $DB ) ]
 Set Variable [ $COL_COUNT ; ValueCount ( JSONListKeys ( $COLS ; "" ) ) ]
@@ -1224,73 +860,6 @@ End If
 Set Variable [ $R ; SQL_Execute ( "DELETE FROM contact WHERE sku = 'TEST-CRUD'" ; $DB ) ]
 
 Show Custom Dialog [ "CRUD LIFECYCLE COMPLETE" ; "All steps passed" ]
-```
-
----
-
-## 18. COMBINED TEST: Bulk Import + Cache + Analyze Pipeline
-
-```
-# COMBINED TEST: Import data, cache queries, analyze performance
-# Uses the contact table with dedicated sku tag for cleanup.
-
-Set Variable [ $DB ; "nBCN_SQL_TEST" ]
-
-# --- Bulk import via CSV (50 rows) ---
-Set Variable [ $CSV ; "id,first_name,last_name,name,email,company,sku" ]
-Set Variable [ $I ; 1 ]
-Loop
-    Exit Loop If [ $I > 50 ]
-    Set Variable [ $CAT ; Choose ( Mod ( $I ; 3 ) ; "Acme" ; "Globex" ; "Initech" ) ]
-    Set Variable [ $IDV ; 8000 + $I ]
-    Set Variable [ $CSV ; $CSV & Char(13) & $IDV & ",Perf" & $I & ",Test,Perf" & $I & " Test,perf" & $I & "@test.com," & $CAT & ",TEST-PERF" ]
-    Set Variable [ $I ; $I + 1 ]
-End Loop
-
-Set Variable [ $IMPORT ; SQL_Import ( $CSV ; "contact" ; "csv" ) ]
-Set Variable [ $INSERTED ; JSONGetElement ( $IMPORT ; "inserted" ) ]
-Show Custom Dialog [ "Import" ; $INSERTED & " rows imported" ]
-
-# --- Configure cache ---
-Set Variable [ $CFG ; SQL_CacheConfig ( 1048576 ; 120 ) ]
-
-# --- Cached aggregate query ---
-Set Variable [ $Q1 ; SQL_QueryCached ( "SELECT company, COUNT(*) FROM contact WHERE sku = 'TEST-PERF' GROUP BY company ORDER BY company" ; 60 ; $DB ) ]
-Set Variable [ $Q2 ; SQL_QueryCached ( "SELECT company, COUNT(*) FROM contact WHERE sku = 'TEST-PERF' GROUP BY company ORDER BY company" ; 60 ; $DB ) ]
-
-# Second call should be a cache hit
-Set Variable [ $STATS ; SQL_CacheStats ]
-Set Variable [ $HITS ; JSONGetElement ( $STATS ; "hits" ) ]
-If [ $HITS >= 1 ]
-    Show Custom Dialog [ "PASS: Cache hit on aggregate" ; "Hits: " & $HITS ]
-End If
-
-# --- Analyze the query ---
-Set Variable [ $ANALYSIS ; SQL_Analyze ( "SELECT company, COUNT(*) FROM contact WHERE sku = 'TEST-PERF' GROUP BY company" ; $DB ) ]
-Set Variable [ $ESTIMATE ; JSONGetElement ( $ANALYSIS ; "row_estimates.contact" ) ]
-Set Variable [ $TIMING ; JSONGetElement ( $ANALYSIS ; "timing_us" ) ]
-Show Custom Dialog [ "Analysis" ; "Estimated rows: " & $ESTIMATE & Char(13) & "Timing: " & $TIMING & "us" ]
-
-# --- Timed comparison: cached vs uncached ---
-Set Variable [ $INV ; SQL_CacheInvalidate ]
-Set Variable [ $T1 ; SQL_QueryTimed ( "SELECT first_name, company FROM contact WHERE company = 'Acme' AND sku = 'TEST-PERF' ORDER BY id" ; $DB ) ]
-Set Variable [ $US1 ; JSONGetElement ( $T1 ; "execution_us" ) ]
-
-Set Variable [ $DUMMY ; SQL_QueryCached ( "SELECT first_name, company FROM contact WHERE company = 'Acme' AND sku = 'TEST-PERF' ORDER BY id" ; 60 ; $DB ) ]
-Set Variable [ $T2_START ; Get ( CurrentTimeUTCMilliseconds ) ]
-Set Variable [ $CACHED ; SQL_QueryCached ( "SELECT first_name, company FROM contact WHERE company = 'Acme' AND sku = 'TEST-PERF' ORDER BY id" ; 60 ; $DB ) ]
-Set Variable [ $T2_END ; Get ( CurrentTimeUTCMilliseconds ) ]
-Set Variable [ $US2 ; ( $T2_END - $T2_START ) * 1000 ]
-
-Show Custom Dialog [ "Performance comparison" ;
-    "Uncached: " & $US1 & " us" & Char(13) &
-    "Cached: ~" & $US2 & " us (FM timer, less precise)" & Char(13) &
-    "Profile: " & SQL_LastProfile
-]
-
-# --- Cleanup ---
-Set Variable [ $R ; SQL_Execute ( "DELETE FROM contact WHERE sku = 'TEST-PERF'" ; $DB ) ]
-Set Variable [ $R ; SQL_CacheInvalidate ]
 ```
 
 ---
@@ -1330,20 +899,6 @@ If [ Get ( LastError ) = 1552 ]
     If [ PatternCount ( $DETAIL ; "Invalid JSON" ) > 0 ]
         Set Variable [ $TESTS_PASSED ; $TESTS_PASSED + 1 ]
     End If
-End If
-
-# Test 4: SQL_Import with bad format
-Set Variable [ $TESTS_TOTAL ; $TESTS_TOTAL + 1 ]
-Set Variable [ $R ; SQL_Import ( "data" ; "contact" ; "yaml" ) ]
-If [ Get ( LastError ) = 1552 ]
-    Set Variable [ $TESTS_PASSED ; $TESTS_PASSED + 1 ]
-End If
-
-# Test 5: SQL_Import with invalid JSON
-Set Variable [ $TESTS_TOTAL ; $TESTS_TOTAL + 1 ]
-Set Variable [ $R ; SQL_Import ( "{broken" ; "contact" ; "json" ) ]
-If [ Get ( LastError ) = 1552 ]
-    Set Variable [ $TESTS_PASSED ; $TESTS_PASSED + 1 ]
 End If
 
 # Test 6: SQL_QueryContainer with bad SQL
@@ -1388,8 +943,6 @@ Else
 End If
 
 # Clear all caches and watches
-Set Variable [ $R ; SQL_CacheInvalidate ]
-Set Variable [ $WATCHES ; SQL_WatchList ]
 # Unwatch any remaining
 # (In production, iterate JSON array and unwatch each)
 ```
@@ -1402,22 +955,12 @@ Set Variable [ $WATCHES ; SQL_WatchList ]
 |---|---|---|
 | `SQL_Query` | `( sql ; { db ; p1 ; p2 ; ... } )` | JSON array of objects |
 | `SQL_QueryRaw` | `( sql ; colSep ; rowSep ; { db } )` | Plain text with separators |
-| `SQL_QueryPage` | `( sql ; pageSize ; offset ; { db ; params... } )` | `{"data":[],"offset":N,"page_size":N,"has_more":bool}` |
-| `SQL_QueryCached` | `( sql ; ttlSec ; { db ; params... } )` | JSON array (from cache or fresh) |
-| `SQL_QueryTimed` | `( sql ; { db ; params... } )` | `{"data":[],"execution_us":N,"rows":N}` |
 | `SQL_Execute` | `( sql ; { db ; p1 ; p2 ; ... } )` | `{"status":"ok/queued","sql":"..."}` |
 | `SQL_DDLStatus` | `()` | `{"done":bool,"error":N,"sql":"...","pending":N}` |
 | `SQL_Batch` | `( jsonArray ; { db ; stopOnError } )` | `{"results":[],"executed":N,"failed":N}` |
-| `SQL_Import` | `( data ; table ; format ; { opts } )` | `{"inserted":N,"failed":N,"errors":[]}` |
 | `SQL_QueryContainer` | `( sql ; format ; { db ; params... } )` | Binary container data |
 | `SQL_Tables` | `( { db } )` | JSON array of table metadata |
 | `SQL_Columns` | `( table ; { db } )` | JSON array of field metadata |
-| `SQL_CacheInvalidate` | `( { pattern } )` | `{"status":"ok","pattern":"..."}` |
-| `SQL_CacheStats` | `()` | `{"entries":N,"hits":N,"misses":N,"size_bytes":N,"max_bytes":N}` |
-| `SQL_CacheConfig` | `( { maxBytes ; defaultTTL } )` | `{"status":"ok"}` |
-| `SQL_Watch` | `( id ; sql ; script ; { interval ; db } )` | `{"status":"ok","watchId":"...","interval":N}` |
-| `SQL_Unwatch` | `( id )` | `{"status":"ok/not_found","watchId":"..."}` |
-| `SQL_WatchList` | `()` | JSON array of watch objects |
 | `SQL_LastProfile` | `()` | `{"execution_us":N,"rows":N,"sql":"...","cached":bool}` |
 | `SQL_Analyze` | `( sql ; { db } )` | `{"tables":[],"row_estimates":{},"uses_rowid":bool,"notes":[],"timing_us":N}` |
 | `SQL_Version` | `()` | `{"version":"...","api_version":N,"features":[...]}` |
