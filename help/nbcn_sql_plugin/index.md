@@ -55,25 +55,25 @@ Set Variable [ $status ; SQL_Execute( "CREATE TABLE log (id INTEGER, message TEX
 - [SQL_QueryRaw](101.md) - Legacy separator-delimited output
 
 ### Write Functions
-- [SQL_Execute](105.md) - DDL/DML operations (CREATE, ALTER, DROP, INSERT, UPDATE, DELETE)
-- [SQL_Batch](106.md) - Execute multiple SQL statements from JSON array
+- [SQL_Execute](102.md) - DDL/DML operations (CREATE, ALTER, DROP, INSERT, UPDATE, DELETE)
+- [SQL_Batch](103.md) - Execute multiple SQL statements from JSON array
 
 ### Status Functions
-- [SQL_DDLStatus](108.md) - Status of last deferred DDL command
+- [SQL_DDLStatus](104.md) - Status of last deferred DDL command
 
 ### Container Functions
-- [SQL_QueryContainer](109.md) - Return container data in specific formats
+- [SQL_QueryContainer](105.md) - Return container data in specific formats
 
 ### Schema Functions
-- [SQL_Tables](110.md) - List tables with metadata
-- [SQL_Columns](111.md) - List table fields with metadata
+- [SQL_Tables](106.md) - List tables with metadata
+- [SQL_Columns](107.md) - List table fields with metadata
 
 ### Profiling & Analysis
-- [SQL_LastProfile](118.md) - Last query execution details
-- [SQL_Analyze](119.md) - Query analysis with optimization hints
+- [SQL_LastProfile](108.md) - Last query execution details
+- [SQL_Analyze](109.md) - Query analysis with optimization hints
 
 ### Utility Functions
-- [SQL_Version](120.md) - Plugin version and feature information
+- [SQL_Version](110.md) - Plugin version and feature information
 
 ---
 
