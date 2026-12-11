@@ -66,6 +66,8 @@ extern "C++"
 					throw std::bad_alloc ();
 				case kUnknown:
 					throw std::exception ();
+				default:
+						break;
 				}
 			}
 
