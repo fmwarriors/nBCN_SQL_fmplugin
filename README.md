@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A modern FileMaker plugin built on the Claris FileMaker Plugin SDK (v22, `kCurrentExtnVersion = 76`) that closes the gaps left by native `ExecuteSQL()` and existing third-party solutions. JSON-first output, parameterized queries, DDL/DML support, container handling, caching, reactive queries, and more.
+A modern FileMaker plugin built on the Claris FileMaker Plugin SDK (26.0.3.307, `kCurrentExtnVersion = 77`) that closes the gaps left by native `ExecuteSQL()` and existing third-party solutions. JSON-first output, parameterized queries, DDL/DML support, container handling, caching, reactive queries, and more.
 
 ---
 
@@ -82,6 +82,8 @@ nBCN_SQL addresses all of these with a single, cohesive plugin.
 |---|---|
 | `SQL_Tables( { db } )` | JSON array of table metadata from `FileMaker_Tables` |
 | `SQL_Columns( tableName ; { db } )` | JSON array of field metadata from `FileMaker_Fields` |
+
+On FileMaker 26.x, `SQL_Columns` also returns custom field display names (Manage Database > Fields > Options > Advanced > Customize field display names). Two columns are appended to the `{columns, data}` result: `display_names` (the full JSON object from `FieldDisplayNames`) and `sql_name` (its `fm_sql` value, falling back to `fm_common`). Each row is `null` for a field without display names. The columns are added only when at least one field in the table has display names, so output is unchanged on older hosts and for unnamed tables. `FieldName` stays the original name.
 
 ### Cache Management
 
@@ -176,8 +178,18 @@ At `kFMXT_Init`, the host's `extnVersion` gates feature registration:
 | EvaluateGetFunction | FM 18 | 60 |
 | Microsecond timing | FM 19.6 | 68 |
 | Schema change callback | FM 21.1 | 75 |
+| Field display names (`SQL_Columns`) | FM 26.0 | 77 |
 
 `SQL_Version()` reports which features are active on the current host.
+
+---
+
+## Compatibility
+
+- Plugin version 1.0.11, built against Plug-in SDK 26.0.3.307 (API 77, `kCurrentExtnVersion = 77`).
+- Loads on FileMaker Pro and FileMaker Server 22 through 26.x. Functions that need newer host APIs are registered only when the host reports them (minimum API 54; schema change notifications need 21.1+, API 75).
+- macOS only in this release. Windows and Linux builds are not included.
+- FileMaker Pro 26.1 clients should not connect to Server 21 or earlier hosts.
 
 ---
 
@@ -193,7 +205,7 @@ At `kFMXT_Init`, the host's `extnVersion` gates feature registration:
 
 ### Dependencies
 
-- **Claris FileMaker Plugin SDK v22** -- headers in `Headers/FMWrapper/`, libraries in `Libraries/`
+- **Claris FileMaker Plugin SDK 26.0.3.307** -- headers in `Headers/FMWrapper/`, libraries in `Libraries/`
 - **nlohmann/json** -- header-only JSON library (bundled)
 
 ### Unified Bundle Format

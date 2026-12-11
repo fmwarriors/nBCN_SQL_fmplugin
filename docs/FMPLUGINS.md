@@ -1,6 +1,6 @@
 # FileMaker Plugin Development Reference
 
-Comprehensive knowledge base for building FileMaker plugins using the Claris FileMaker Plugin SDK (v22, `kCurrentExtnVersion` = 76).
+Comprehensive knowledge base for building FileMaker plugins using the Claris FileMaker Plugin SDK (26.0.3.307, `kCurrentExtnVersion` = 77).
 
 ---
 
@@ -20,7 +20,7 @@ PlugInSDK/
 │   ├── FMXTypes.h         QuadChar, Locale classes
 │   └── FMXClient.h        Exception handling (_fmxcpt)
 ├── Libraries/
-│   ├── Mac/               FMWrapper.framework (universal arm64+x86_64)
+│   ├── Mac/               FMWrapper.framework (SDK 26.0.3.307, universal arm64+x86_64)
 │   ├── Win/Win32/          FMWrapper.lib (32-bit)
 │   ├── Win/x64/            FMWrapper.lib (64-bit)
 │   └── Linux/U22|U24/      libFMWrapper (x64, arm64)
@@ -437,7 +437,7 @@ fmx::ExprEnv::kFutureCompatible      // future platform compatible
 ### Version Constants
 
 ```cpp
-kCurrentExtnVersion = 76   // FM 22
+kCurrentExtnVersion = 77   // FM 26.0/26.x
 k120ExtnVersion     = 50   // FM 12
 k130ExtnVersion     = 52   // FM 13
 k140ExtnVersion     = 53   // FM 14

@@ -1,6 +1,6 @@
 /*
 
- Copyright © 1998 - 2024 Claris International Inc.
+ Copyright © 1998 - 2026 Claris International Inc.
  All rights reserved.
 
  Claris International Inc. grants you a non-exclusive limited license to use this file solely
@@ -263,11 +263,17 @@ extern "C++"
 				kGet_LastErrorLocation 	= 1134,
 				
 				// New to FileMaker Pro 21.0
-				kGet_LLMLastStepTokensUsed = 1135,
+				kGet_LastStepTokensUsed = 1135,
 				
 				// New to FileMaker Pro 21.1
 				kGet_RevertTransactionOnErrorState = 1136,
 				kGet_SystemStorageAvailable = 1137,
+				
+				// New to FileMaker Pro 26.0
+				kGet_AccountPasswordDaysRemaining = 1139,
+				kGet_WindowUUID = 1140,
+				KGet_GuidedAccessState = 1141,
+				
 			};
 
 			inline errcode Evaluate ( const Text &expression, Data &result ) const;

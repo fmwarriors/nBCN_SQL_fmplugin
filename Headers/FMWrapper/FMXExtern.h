@@ -1,6 +1,6 @@
 /*
 
- Copyright © 1998 - 2025 Claris International Inc.
+ Copyright © 1998 - 2026 Claris International Inc.
  All rights reserved.
 
  Claris International Inc. grants you a non-exclusive limited license to use this file solely
@@ -168,7 +168,8 @@ enum
 	k210ExtnVersion     = 74,
 	k211ExtnVersion     = 75,
 	k220ExtnVersion     = 76,
-	kCurrentExtnVersion = 76,
+	k260ExtnVersion     = 77,
+	kCurrentExtnVersion = 77,
 	kMinExtnVersion     = 4,
 	kMaxExtnVersion     = 255
 };

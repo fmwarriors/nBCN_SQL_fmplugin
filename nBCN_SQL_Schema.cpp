@@ -44,6 +44,66 @@ FMX_PROC(fmx::errcode) Do_SQL_Tables( short /* funcId */, const fmx::ExprEnv& en
 }
 
 // ============================================================================
+// Field display names (FM 26.0+, API >= 77)
+// Appends "display_names" and "sql_name" columns only when at least one field
+// has custom display names, so older hosts and unnamed tables keep their output.
+// ============================================================================
+
+static void AddFieldDisplayNames( const fmx::ExprEnv& env, const std::string& tableName,
+                                  const std::string& dbName, nlohmann::json& result )
+{
+    if ( tableName.find( '"' ) != std::string::npos || dbName.find( '"' ) != std::string::npos )
+        return;
+
+    const std::string fileArg = dbName.empty() ? "Get(FileName)" : "\"" + dbName + "\"";
+    std::vector<nlohmann::json> displayNames( result["data"].size(), nullptr );
+    std::vector<nlohmann::json> sqlNames( result["data"].size(), nullptr );
+    bool found = false;
+
+    for ( size_t r = 0; r < result["data"].size(); ++r )
+    {
+        const nlohmann::json& row = result["data"][r];
+        const std::string fieldName = row[0].is_string() ? row[0].get<std::string>() : "";
+        if ( fieldName.empty() || fieldName.find( '"' ) != std::string::npos )
+            continue;
+
+        fmx::TextUniquePtr expression;
+        StringToText( "FieldDisplayNames ( " + fileArg + " ; \"" + tableName + "::" + fieldName + "\" )", *expression );
+        fmx::DataUniquePtr value;
+        if ( env.Evaluate( *expression, *value ) != 0 || value->GetNativeType() != fmx::Data::kDTText )
+            continue;
+
+        nlohmann::json names = nlohmann::json::parse( TextToString( value->GetAsText() ), nullptr, false );
+        if ( !names.is_object() || names.empty() )
+            continue;
+
+        auto pick = [&names]( const char* key ) -> nlohmann::json
+        {
+            auto it = names.find( key );
+            return ( it != names.end() && it->is_string() && !it->get<std::string>().empty() ) ? *it : nlohmann::json( nullptr );
+        };
+        nlohmann::json sqlName = pick( "fm_sql" );
+        if ( sqlName.is_null() )
+            sqlName = pick( "fm_common" );
+
+        displayNames[r] = names;
+        sqlNames[r] = sqlName;
+        found = true;
+    }
+
+    if ( !found )
+        return;
+
+    result["columns"].push_back( "display_names" );
+    result["columns"].push_back( "sql_name" );
+    for ( size_t r = 0; r < result["data"].size(); ++r )
+    {
+        result["data"][r].push_back( displayNames[r] );
+        result["data"][r].push_back( sqlNames[r] );
+    }
+}
+
+// ============================================================================
 // SQL_Columns ( tableName ; { databaseName } )
 // ============================================================================
 
@@ -113,6 +173,8 @@ FMX_PROC(fmx::errcode) Do_SQL_Columns( short /* funcId */, const fmx::ExprEnv& e
     }
 
     nlohmann::json jsonResult = RowVectToJSON( *rows, cols );
+    if ( g_api_version >= kFieldDisplayNamesAPIVersion )
+        AddFieldDisplayNames( env, tableName, dbName, jsonResult );
     SetTextResult( jsonResult.dump(), results );
     return MapError( sessionId, 0 );
 }

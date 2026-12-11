@@ -15,6 +15,7 @@ FMX_PROC(fmx::errcode) Do_SQL_Version( short /* funcId */, const fmx::ExprEnv& e
     v["build"] = __DATE__;
     v["api_version"] = g_api_version;
     v["min_api"] = kMinAPIVersion;
+    v["field_display_names"] = g_api_version >= kFieldDisplayNamesAPIVersion;
     v["plugin_id"] = kPluginID;
 
     SetTextResult( v.dump(), results );
