@@ -236,6 +236,8 @@ codesign --force --sign "Developer ID Application: Name (TEAMID)" \
     --options runtime nBCN_SQL.fmplugin
 ```
 
+**Signing status of the 1.0.11 zip in `dist/`:** this is a development build. It is signed with an Apple Development certificate (`fsans@ntwk.es`, team `VM863Z55XF`), it is **not notarized**, and Gatekeeper rejects it (`spctl` reports `rejected`). On another Mac, macOS may block it and FileMaker Pro may not load it. To use it, re-sign it with your own Developer ID Application certificate, then notarize and staple it. Users who need a notarized build should wait for a release signed with a Developer ID certificate.
+
 ---
 
 ## Project Structure

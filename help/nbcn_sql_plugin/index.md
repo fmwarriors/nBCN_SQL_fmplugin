@@ -32,6 +32,8 @@ nBCN_SQL closes the gaps left by FileMaker's native SQL functions and existing t
 3. Restart FileMaker
 4. Verify installation with `SQL_Version()`
 
+> **Note:** The 1.0.11 macOS download is an unsigned-for-distribution development build. It is signed with an Apple Development certificate and is not notarized, so macOS Gatekeeper may block it and FileMaker Pro may not load it on other Macs. Use a Developer ID–signed and notarized build for general distribution.
+
 ---
 
 ## Quick Start
