@@ -59,6 +59,10 @@ Makefile
 # SDK libraries (large binaries - keep in SDK, not in repo)
 # Libraries/
 
+# Local SDK copy and upgrade notes
+/sdk/
+/docs/UPGRADE_PROMPT_SDK26.md
+
 # IDE
 .vscode/
 .idea/
